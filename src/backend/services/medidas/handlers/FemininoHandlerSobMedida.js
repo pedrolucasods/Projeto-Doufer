@@ -2,6 +2,7 @@ const {QueryTypes} = require('sequelize')
 const sequelize = require('../../../database')
 const modelMedidaSobMedidaFeminina = require('../../../models/medida_sob_medida_feminina')
 const ServiceCliente = require('../../cliente')
+const ServiceFuncionario = require('../../funcionario')
 
 class MedidaSobMedida {
     async cadastrar(dados) {
@@ -14,6 +15,23 @@ class MedidaSobMedida {
                 }
                 return modelMedidaSobMedidaFeminina.create({
                     cliente_id: dados.cliente_id,
+                    busto: dados.busto,
+                    cintura:dados.cintura,
+                    quadril:dados.quadril,
+                    comprimento:dados.comprimento,
+                    ombro:dados.ombro,
+                    costas:dados.costas,
+                    comprimento_da_manga:dados.comprimento_da_manga,
+                    largura_da_manga:dados.largura_da_manga
+                })
+            }else if(dados.funcionario_id){
+                const funcionario = await ServiceFuncionario.buscar_funcionario_pelo_id(dados.funcionario_id)
+                const medidaExistente = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
+                if(medidaExistente){
+                    throw new Error('Este cliente já tem tamanho Sob Medida Registrado!')
+                }
+                return modelMedidaSobMedidaFeminina.create({
+                    funcionario_id: dados.funcionario_id,
                     busto: dados.busto,
                     cintura:dados.cintura,
                     quadril:dados.quadril,
@@ -59,8 +77,22 @@ class MedidaSobMedida {
                     comprimento_da_manga:dados.comprimento_da_manga,
                     largura_da_manga:dados.largura_da_manga
                 })
-            }
-            else if(dados.item_medida_id){
+            }else if(dados.funcionario_id){
+                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+                if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
+                    throw new Error('Medida não encontrada!')
+                }
+                return buscaMedida.update({
+                    busto: dados.busto,
+                    cintura:dados.cintura,
+                    quadril:dados.quadril,
+                    comprimento:dados.comprimento,
+                    ombro:dados.ombro,
+                    costas:dados.costas,
+                    comprimento_da_manga:dados.comprimento_da_manga,
+                    largura_da_manga:dados.largura_da_manga
+                })
+            }else if(dados.item_medida_id){
                 const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
                 if(!buscaMedida){
                     throw new Error('Medida não encontrada!')
@@ -93,6 +125,10 @@ class MedidaSobMedida {
                 if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
                     throw new Error('Medida não encontrada!')
                 }
+            }else if(dados.funcionario_id){
+                if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
+                    throw new Error('Medida não encontrada!')
+                }
             }else if(dados.item_pedido_medida_id){
                 if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_pedido_medida_id != dados.item_pedido_medida_id){
                     throw new Error('Medida não encontrada!')
@@ -106,6 +142,10 @@ class MedidaSobMedida {
 
     buscarMedidaPorClienteId(id) {
         return modelMedidaSobMedidaFeminina.findOne({ where: { cliente_id: id } })
+    }
+
+    buscarMedidaPorFuncionarioId(funcionario_id){
+        return modelMedidaSobMedidaFeminina.findOne({where:{funcionario_id:funcionario_id}})
     }
 
     buscarPorItemPedidoMedidaIdEMedidaId(id,itemMedidaId){
@@ -158,8 +198,12 @@ class MedidaSobMedida {
         return modelMedidaSobMedidaFeminina.findOne({ where: { item_pedido_medida_id: id } })
     }
 
-    buscarporMedidaIdEClienteId(medidaPadrao_id,cliente_id){
-        return modelMedidaSobMedidaFeminina.findOne({where:{id:medidaPadrao_id,cliente_id:cliente_id}})
+    buscarporMedidaIdEClienteId(medidaSob_id,cliente_id){
+        return modelMedidaSobMedidaFeminina.findOne({where:{id:medidaSob_id,cliente_id:cliente_id}})
+    }
+
+    buscarporMedidaIdEFuncionarioId(medidaSob_id,funcionario_id){
+        return modelMedidaSobMedidaFeminina.findOne({where:{id:medidaSob_id,funcionario_id:funcionario_id}})
     }
     
 }
