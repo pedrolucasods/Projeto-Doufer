@@ -10,6 +10,7 @@ const {ValidatorAtualizarMedidaItemPedido} = require('../validators/medidas/atua
 const {ValidatorAtualizarMedidaCliente} = require('../validators/medidas/atualizar_medida_cliente')
 const {ValidatorAtualizarMedidaFuncionario} = require('../validators/medidas/atualizar_medida_funcionario')
 const {ValidatorDeletarMedidaCliente} = require('../validators/medidas/deletar_medida_cliente')
+const {ValidatorDeletarMedidaFuncionario} = require('../validators/medidas/deletar_medida_funcionario')
 class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
         try {
@@ -342,6 +343,20 @@ class Medida{
             }
             const atualizar = await ServiceMedidaFuncionario.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})
+        } catch (error) {
+            return res.status(500).json({"erro":`${error.message}`})
+        }
+    }
+
+    async deletar_medida_funcionario(req,res){
+        try {
+            const dados = req.body
+            const validar_dados = await ValidatorDeletarMedidaFuncionario(dados,res)
+            if(!validar_dados){
+                return
+            }
+            const deletarMedida = await ServiceMedidaFuncionario.deletar(dados)
+            return res.json({'msg':'Medida deletada com sucesso!'})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
         }

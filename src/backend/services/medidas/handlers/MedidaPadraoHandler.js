@@ -99,6 +99,10 @@ class MedidaPadrao {
                 if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
                     throw new Error('Medida não encontrada!')
                 }
+            }else if(dados.funcionario_id){
+                if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
+                    throw new Error('Medida não encontrada!')
+                }
             }else if(dados.item_pedido_medida_id){
                 if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_medida_id != dados.item_pedido_medida_id){
                     throw new Error('Medida não encontrada!')

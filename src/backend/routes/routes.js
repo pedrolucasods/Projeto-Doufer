@@ -81,6 +81,7 @@ medidas.put('/itens-pedidos', controllers.medida.atualizar_medida_itemPedido)
 medidas.put('/clientes', controllers.medida.atualizar_medida_cliente)
 medidas.put('/funcionarios', controllers.medida.atualizar_medida_funcionario)
 medidas.delete('/clientes', controllers.medida.deletar_medida_cliente)
+medidas.delete('/funcionarios', controllers.medida.deletar_medida_funcionario)
 
 medidas.get('/itens-pedidos/:id/padrao', controllers.medida.listar_medidas_item_pedido_padrao)
 medidas.get('/itens-pedidos/:id/SobMedida/feminina', controllers.medida.listar_medidas_item_pedido_sob_medida_feminina)

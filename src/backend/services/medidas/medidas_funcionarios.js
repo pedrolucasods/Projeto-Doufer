@@ -40,7 +40,15 @@ class MedidasFuncionario{
         } catch (error) {
             throw new Error(`${error.message}`)
         }
+    }
 
+    async deletar(dados){
+        try {
+            const handler = this.obterHandler(dados)
+            return await handler.deletar(dados)
+        } catch (error) {
+            throw new Error(`${error.message}`)
+        }
     }
 }
 
