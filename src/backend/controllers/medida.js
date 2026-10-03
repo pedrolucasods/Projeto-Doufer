@@ -8,6 +8,7 @@ const {ValidatorCadastroMedidaFuncionario} = require('../validators/medidas/cada
 const {ValidadorCadastroMedidaItemPedido} = require('../validators/medidas/cadastro_medidas_item_pedido')
 const {ValidatorAtualizarMedidaItemPedido} = require('../validators/medidas/atualizar_medidas_item_pedido')
 const {ValidatorAtualizarMedidaCliente} = require('../validators/medidas/atualizar_medida_cliente')
+const {ValidatorAtualizarMedidaFuncionario} = require('../validators/medidas/atualizar_medida_funcionario')
 const {ValidatorDeletarMedidaCliente} = require('../validators/medidas/deletar_medida_cliente')
 class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
@@ -327,6 +328,20 @@ class Medida{
             }
             const cadastro = await ServiceMedidaFuncionario.cadastrar(dados)
             return res.json({"msg":"Cadastro com sucesso!"})
+        } catch (error) {
+            return res.status(500).json({"erro":`${error.message}`})
+        }
+    }
+
+    async atualizar_medida_funcionario(req,res){
+        try {
+            const dados = req.body
+            const validar_dados = ValidatorAtualizarMedidaFuncionario(dados,res)
+            if(!validar_dados){
+                return
+            }
+            const atualizar = await ServiceMedidaFuncionario.atualizar(dados)
+            return res.json({"msg":"Medida Atualizada Com Sucesso!"})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
         }

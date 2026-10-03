@@ -76,6 +76,21 @@ class MedidaSobMedida {
                     largura_manga:dados.largura_manga,
                     comprimento_corpo:dados.comprimento_corpo
                 })
+            }else if(dados.funcionario_id){
+                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+                if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
+                    throw new Error('Medida não encontrada!')
+                }
+                return buscaMedida.update({
+                    circunferencia_torax: dados.circunferencia_torax,
+                    circunferencia_abdomen:dados.circunferencia_abdomen,
+                    largura_punho:dados.largura_punho,
+                    ombro:dados.ombro,
+                    costa:dados.costa,
+                    comprimento_manga:dados.comprimento_manga,
+                    largura_manga:dados.largura_manga,
+                    comprimento_corpo:dados.comprimento_corpo
+                })
             }
             else if(dados.item_medida_id){
                 const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)

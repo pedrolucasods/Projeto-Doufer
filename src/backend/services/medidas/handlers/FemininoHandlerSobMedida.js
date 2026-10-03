@@ -77,8 +77,22 @@ class MedidaSobMedida {
                     comprimento_da_manga:dados.comprimento_da_manga,
                     largura_da_manga:dados.largura_da_manga
                 })
-            }
-            else if(dados.item_medida_id){
+            }else if(dados.funcionario_id){
+                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+                if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
+                    throw new Error('Medida não encontrada!')
+                }
+                return buscaMedida.update({
+                    busto: dados.busto,
+                    cintura:dados.cintura,
+                    quadril:dados.quadril,
+                    comprimento:dados.comprimento,
+                    ombro:dados.ombro,
+                    costas:dados.costas,
+                    comprimento_da_manga:dados.comprimento_da_manga,
+                    largura_da_manga:dados.largura_da_manga
+                })
+            }else if(dados.item_medida_id){
                 const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
                 if(!buscaMedida){
                     throw new Error('Medida não encontrada!')

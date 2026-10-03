@@ -32,6 +32,16 @@ class MedidasFuncionario{
             throw new Error(`${error.message}`)
         }
     }
+
+    async atualizar(dados){
+        try {
+            const handler = this.obterHandler(dados)
+            return await handler.atualizar(dados.medidas[0])
+        } catch (error) {
+            throw new Error(`${error.message}`)
+        }
+
+    }
 }
 
 module.exports = new MedidasFuncionario()
