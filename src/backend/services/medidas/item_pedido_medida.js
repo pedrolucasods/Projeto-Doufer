@@ -8,10 +8,9 @@ const modelItemPedidoMedida = require('../../models/item_pedido_medida')
 const modelMedidaPadrao = require('../../models/medidas_padrao')
 const modelSobMedidaFeminina = require('../../models/medida_sob_medida_feminina')
 const modelSobMedidaMasculina = require('../../models/medida_sob_medida_masculina')
-const modelSobMedida = require('../../models/medidas_sob_medida')
 const serviceItemPedido = require('../itenspedido')
-const ServiceMedidaPadrao = require('../medidaspadrao')
-const ServiceMedidaSobMedida = require('../medidassobmedida')
+const servicePedido = require('../pedido')
+const ServiceItemPedidoMedidaFuncionario = require('../medidas/item_pedido_medida_funcionario')
 
 class ItemPedidoMedida{
     constructor(){
@@ -128,6 +127,25 @@ class ItemPedidoMedida{
             if(dadosQuantidade>total || ((totalItemMedida+dadosQuantidade)>total) || dadosQuantidade<1 || isNaN(dadosQuantidade)){
                 throw new Error('Quantidade inválida!')
                 
+            }
+
+            const campos_dados = Object.keys(dados)
+            if(campos_dados.includes("funcionario_id")){
+                const cadastro = await sequelize.transaction(async(t)=>{
+                    const item_medida = await modelItemPedidoMedida.create({
+                        item_pedido_id:dados.item_pedido_id,
+                        tipo_medida:dados.tipo_medida,
+                        quantidade:dadosQuantidade
+                    },{transaction:t})
+
+                    const pedido = await servicePedido.buscar_pedido(itemPedido.id_pedido)
+                    dados.cliente_id = pedido.cliente_id
+                    dados.item_pedido_medida_id = item_medida.id
+                    dados.transacao = t
+                    const cadastro_medida = await ServiceItemPedidoMedidaFuncionario.cadastrar(dados)
+                    return {medida:item_medida}
+                })
+                return cadastro
             }
 
             let medida = {}
