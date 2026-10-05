@@ -4,7 +4,7 @@ const sequelize = require('../../database')
 const medidaPadraoHandler = require('./handlers/MedidaPadraoHandler')
 const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMedida')
 const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
-
+const ServiceItemPedidoMedidaFuncionario = require('./item_pedido_medida_funcionario')
 class MedidasFuncionario{
     constructor(){
         this.medidaPadraoHandler = medidaPadraoHandler
@@ -140,6 +140,10 @@ class MedidasFuncionario{
     async deletar(dados){
         try {
             const handler = this.obterHandler(dados)
+            const busca_vinculo = await ServiceItemPedidoMedidaFuncionario.buscarVinculoPorFuncionarioIdEMedidaId(dados)
+            if(busca_vinculo){
+                throw new Error("Medida Vinculada a um Item Pedido")
+            }
             return await handler.deletar(dados)
         } catch (error) {
             throw new Error(`${error.message}`)
