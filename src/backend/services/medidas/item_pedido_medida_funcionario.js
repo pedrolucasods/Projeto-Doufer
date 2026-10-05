@@ -5,12 +5,17 @@ const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMed
 const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
 const modelItemPedidoMedidaFuncionario = require('../../models/item_pedido_medida_funcionarios')
 const ServiceFuncionario = require('../funcionario')
+const funcionario = require('../funcionario')
 
 class ItemPedidoMedidaFuncionario{
     constructor(){
         this.medidaPadraoHandler = medidaPadraoHandler
         this.medidaSobMedidaFemininaHandler = medidaSobMedidaFemininaHandler
         this.medidaSobMedidaMasculinaHandler = medidaSobMedidaMasculinaHandler
+
+        this.campoPadrao = "medida_padrao_id"
+        this.campoSobMedidaFeminina = "medida_sob_medida_feminina_id"
+        this.campoSobMedidaMasculina = "medida_sob_medida_masculina_id"
     }
 
     obterHandler(dados){
@@ -43,6 +48,19 @@ class ItemPedidoMedidaFuncionario{
                 },{transaction:dados.transacao})
             }
             return [this.medidaSobMedidaMasculinaHandler,query_cadastro]
+        }else{
+            throw new Error("Tipo de Medida Inválida!")
+        }
+        
+    }
+
+    obterCampo(dados){
+        if(dados.tipo_medida == "padrao"){
+            return this.campoPadrao
+        }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "feminino"){
+            return this.campoSobMedidaFeminina
+        }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
+            return this.campoSobMedidaMasculina
         }else{
             throw new Error("Tipo de Medida Inválida!")
         }
@@ -92,7 +110,17 @@ class ItemPedidoMedidaFuncionario{
         return vinculo
     }
 
-    
+    async buscarVinculoPorFuncionarioIdEMedidaId(dados){
+        const campo = this.obterCampo(dados)
+        const vinculo = await modelItemPedidoMedidaFuncionario.findOne({
+            where:{
+                funcionario_id:dados.funcionario_id,
+                [campo]:dados.medida_id
+            }
+        })
+
+        return vinculo
+    }
 }
 
 module.exports = new ItemPedidoMedidaFuncionario()
