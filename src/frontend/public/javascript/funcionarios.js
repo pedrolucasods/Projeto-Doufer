@@ -3,6 +3,10 @@ function voltar(){
     window.location.href = `/clientes/detalhes/${cliente_id}`
 }
 
+function verMedidas(funcionario_id){
+    window.location.href = `/medidas/funcionarios/listar/${funcionario_id}`
+}
+
 function aplicarFiltroFuncionarios() {
     const input = document.getElementById('search-funcionario')
     const cards = Array.from(document.querySelectorAll('.card-funcionario'))
