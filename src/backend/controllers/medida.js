@@ -366,14 +366,13 @@ class Medida{
         try {
             const funcionarioId = req.params.id
             const medidas_funcionario = await ServiceMedidaFuncionario.buscar_medidas_funcionario(funcionarioId)
-            return res.send(medidas_funcionario)
-            // return res.render("./medidas/funcionario/medidas",{
-            //     stylesheet:'./medidas/funcionario/medidas.css',
-            //     script:'./medidas/funcionario/medidas.js',
-            //     ...medidas_funcionario,
-            //     error:req.query.error || null,
-            //     msg: req.query.msg || null
-            // })
+            return res.render("./medidas/funcionario/medidas",{
+                stylesheet:'./medidas/funcionario/medidas.css',
+                script:'./medidas/funcionario/medidas.js',
+                ...medidas_funcionario,
+                error:req.query.error || null,
+                msg: req.query.msg || null
+            })
         } catch (error) {
             return res.status(500).json({"erro":`${error}`})
         }

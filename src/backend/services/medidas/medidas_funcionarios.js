@@ -27,6 +27,7 @@ class MedidasFuncionario{
     async buscar_medidas_funcionario(id){
         const medidas = await sequelize.query(`
             SELECT
+                c.id AS cliente_id,
                 f.id,
                 f.nome,
                 json_group_array(
@@ -106,6 +107,7 @@ class MedidasFuncionario{
             LEFT JOIN medidas_padrao med_p ON f.id = med_p.funcionario_id 
             LEFT JOIN medida_sob_medida_femininas msmf ON f.id = msmf.funcionario_id
             LEFT JOIN medida_sob_medida_masculinas msmm ON f.id= msmm.funcionario_id
+            INNER JOIN clientes c ON f.cliente_id = c.id
             WHERE f.id = :id;
         `,{
             replacements:{id:id},
