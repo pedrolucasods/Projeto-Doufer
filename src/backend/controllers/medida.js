@@ -377,6 +377,19 @@ class Medida{
             return res.status(500).json({"erro":`${error}`})
         }
     }
+
+    formulario_cadastro_medidas_funcionario_padrao(req,res){
+        try {
+            return res.render('./medidas/funcionario/padrao/form_cadastro_padrao',{
+                stylesheet:'./medidas/funcionario/padrao/form_cadastro_padrao.css',
+                script:'./medidas/funcionario/padrao/form_cadastro_padrao.js',
+                error:req.query.error || null,
+                msg: req.query.msg || null
+            })
+        } catch (error) {
+            res.status(500).json({"erro":`${error}`})
+        }
+    }
 }
 
 module.exports = new Medida()
