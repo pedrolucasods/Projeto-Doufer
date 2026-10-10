@@ -2,6 +2,12 @@ function voltar(empresa_id){
     window.location.href = `/funcionarios/empresa/${empresa_id}`
 }7
 
+function cadastrarMedidasPadrao(id){
+    let funcionario_id = sessionStorage.setItem('funcionarioId',id)
+    window.location.href = `/medidas/funcionarios/padrao`
+}
+
+
 async function deletarMedidaSobMedidaFeminina(medida_id,funcionario_id){
      try {
         console.log(medida_id,funcionario_id)
