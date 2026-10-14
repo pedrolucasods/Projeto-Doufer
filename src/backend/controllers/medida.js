@@ -403,6 +403,19 @@ class Medida{
             res.status(500).json({"erro":`${error}`})
         }
     }
+
+    formulario_cadastro_medidas_funcionario_sob_medida_feminina(req,res){
+        try {
+            return res.render('./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina',{
+                stylesheet:'./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina.css',
+                script:'./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina.js',
+                error:req.query.error || null,
+                msg: req.query.msg || null
+            })
+        } catch (error) {
+            res.status(500).json({"erro":`${error}`})
+        }
+    }
 }
 
 module.exports = new Medida()
