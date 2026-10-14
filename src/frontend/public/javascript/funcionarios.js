@@ -4,6 +4,7 @@ function voltar(){
 }
 
 function verMedidas(funcionario_id){
+    const funcionarioId = sessionStorage.setItem('funcionarioId',funcionario_id)
     window.location.href = `/medidas/funcionarios/listar/${funcionario_id}`
 }
 

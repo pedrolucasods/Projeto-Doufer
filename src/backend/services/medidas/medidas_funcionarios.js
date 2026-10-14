@@ -151,6 +151,12 @@ class MedidasFuncionario{
             throw new Error(`${error.message}`)
         }
     }
+
+    async buscarMedidaPorId(dados){
+        const handler = this.obterHandler(dados)
+        const medida = await handler.buscarMedidaPorId(dados.medida_id)
+        return medida
+    }
 }
 
 module.exports = new MedidasFuncionario()
