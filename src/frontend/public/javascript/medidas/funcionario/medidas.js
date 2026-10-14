@@ -17,6 +17,11 @@ function cadastrarMedidasSobMedidaFeminina(id){
     window.location.href = `/medidas/funcionarios/sob/feminina`
 }
 
+function atualizarMedidasPadrao(medidaId){
+    let medida_id = sessionStorage.setItem('medida_id_padrao',medidaId)
+    window.location.href = `/medidas/funcionarios/${medidaId}/padrao`
+}
+
 
 async function deletarMedidaSobMedidaFeminina(medida_id,funcionario_id){
      try {

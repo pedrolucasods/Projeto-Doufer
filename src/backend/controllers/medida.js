@@ -416,6 +416,22 @@ class Medida{
             res.status(500).json({"erro":`${error}`})
         }
     }
+
+    async formulario_atualizar_medidas_funcionario_padrao(req,res){
+        try {
+            const dados = {tipo_medida:"padrao",medida_id:req.params.id}
+            const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
+            return res.render('./medidas/funcionario/padrao/form_atualizar_padrao',{
+                stylesheet:'./medidas/funcionario/padrao/form_atualizar_padrao.css',
+                script:'./medidas/funcionario/padrao/form_atualizar_padrao.js',
+                medidas,
+                error:req.query.error || null,
+                msg:req.query.msg || null
+            })
+        } catch (error) {
+            res.status(500).json({"erro":`${error.message}`})
+        }
+    }
 }
 
 module.exports = new Medida()

@@ -77,6 +77,7 @@ medidas.get('/clientes/:id/padrao', controllers.medida.formulario_atualizar_medi
 medidas.get('/funcionarios/sob/masculina', controllers.medida.formulario_cadastro_medidas_funcionario_sob_medida_masculina)
 medidas.get('/funcionarios/sob/feminina', controllers.medida.formulario_cadastro_medidas_funcionario_sob_medida_feminina)
 medidas.get('/funcionarios/padrao', controllers.medida.formulario_cadastro_medidas_funcionario_padrao)
+medidas.get('/funcionarios/:id/padrao', controllers.medida.formulario_atualizar_medidas_funcionario_padrao)
 medidas.get('/funcionarios/listar/:id', controllers.medida.listar_medidas_funcionario)
 medidas.post('/clientes', controllers.medida.cadastrar_medida_cliente)
 medidas.post('/funcionarios', controllers.medida.cadastrar_medida_funcionario)
