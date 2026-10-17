@@ -22,6 +22,10 @@ function atualizarMedidasPadrao(medidaId){
     window.location.href = `/medidas/funcionarios/${medidaId}/padrao`
 }
 
+function atualizarMedidasSobMedidaFeminina(id){
+    let medida_id = sessionStorage.setItem('medida_id_sob_feminina',id)
+    window.location.href = `/medidas/funcionarios/${id}/sob/feminina`
+}
 
 async function deletarMedidaSobMedidaFeminina(medida_id,funcionario_id){
      try {
