@@ -78,7 +78,7 @@ async function atualizarMedida(dados,funcionarioId){
 }
 
 function mascaras(){
-    const inputIds = [
+    MascarasMedidas.aplicar([
         'inputOmbro',
         'inputCircunferenciaTorax',
         'inputCircunferenciaAbdomen',
@@ -87,24 +87,7 @@ function mascaras(){
         'inputLarguraPunho',
         'inputLarguraManga',
         'inputComprimentoCorpo'
-    ]
-
-    inputIds.forEach(id => mask(document.getElementById(id)))
-}
-
-
-function mask(input){
-    const inputMask = IMask(input,{
-        mask: '000cm',
-        lazy: true
-    })
-
-    input.addEventListener('blur', () => {
-        const digits = inputMask.unmaskedValue
-        if (digits) {
-            inputMask.value = digits.padStart(3, '0')
-        }
-    })
+    ])
 }
 
 function voltar(){

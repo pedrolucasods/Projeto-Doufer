@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formAddMedidaSobMedidaItemPedido')
+    mascaras()
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         const url = window.location.pathname
@@ -25,6 +26,19 @@ document.addEventListener('DOMContentLoaded',()=>{
         adicionarMedidas(dados)
     })
 })
+
+function mascaras(){
+    MascarasMedidas.aplicar([
+        'ombro',
+        'circunferencia_torax',
+        'circunferencia_abdomen',
+        'costa',
+        'comprimento_manga',
+        'largura_punho',
+        'largura_manga',
+        'comprimento_corpo'
+    ])
+}
 
 async function adicionarMedidas(dados){
     try {
