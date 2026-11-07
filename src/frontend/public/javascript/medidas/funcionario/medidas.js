@@ -27,6 +27,12 @@ function atualizarMedidasSobMedidaFeminina(id){
     window.location.href = `/medidas/funcionarios/${id}/sob/feminina`
 }
 
+
+function atualizarMedidasSobMedidaMasculina(id){
+    let medida_id = sessionStorage.setItem('medida_id_sob_masculina',id)
+    window.location.href = `/medidas/funcionarios/${id}/sob/masculina`
+}
+
 async function deletarMedidaSobMedidaFeminina(medida_id,funcionario_id){
      try {
         console.log(medida_id,funcionario_id)

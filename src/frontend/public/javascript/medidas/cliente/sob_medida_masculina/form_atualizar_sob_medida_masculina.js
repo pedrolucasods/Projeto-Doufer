@@ -83,44 +83,21 @@ async function atualizarMedida(dados,clienteId){
 }
 
 function mascaras(){
-    const inputOmbro = document.getElementById('inputOmbro')
-    mask(inputOmbro)
-    
-    const inputCircunferenciaTorax = document.getElementById('inputCircunferenciaTorax')
-    mask(inputCircunferenciaTorax)
-
-    const inputCircunferenciaAbdomen = document.getElementById('inputCircunferenciaAbdomen')
-    mask(inputCircunferenciaAbdomen)
-
-    const inputCosta = document.getElementById('inputCosta')
-    mask(inputCosta)
-
-    const inputComprimentoManga = document.getElementById('inputComprimentoManga')
-    mask(inputComprimentoManga)
-
-    const inputLarguraPunho = document.getElementById('inputLarguraPunho')
-    mask(inputLarguraPunho)
-
-    const inputLarguraManga = document.getElementById('inputLarguraManga')
-    mask(inputLarguraManga)
-
-    const inputComprimentoCorpo = document.getElementById('inputComprimentoCorpo')
-    mask(inputComprimentoCorpo)
-}
-
-
-function mask(input){
-    IMask(input,{
-        mask:'000cm'
-    })
-
+    MascarasMedidas.aplicar([
+        'inputOmbro',
+        'inputCircunferenciaTorax',
+        'inputCircunferenciaAbdomen',
+        'inputCosta',
+        'inputComprimentoManga',
+        'inputLarguraPunho',
+        'inputLarguraManga',
+        'inputComprimentoCorpo'
+    ])
 }
 
 function voltar(){
     const clienteId = sessionStorage.getItem('clienteId')
     window.location.href = `/medidas/clientes/listar/${clienteId}`   
 }
-
-
 
 
