@@ -448,6 +448,22 @@ class Medida{
             res.status(500).json({"erro":`${error.message}`})
         }
     }
+
+    async formulario_atualizar_medidas_funcionario_sob_medida_masculina(req,res){
+        try {
+            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.id}
+            const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
+            return res.render('./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
+                stylesheet:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
+                script:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
+                medidas,
+                error:req.query.error || null,
+                msg: req.query.msg || null
+            })
+        } catch (error) {
+            res.status(500).json({"erro":`${error.message}`})
+        }
+    }
 }
 
 module.exports = new Medida()

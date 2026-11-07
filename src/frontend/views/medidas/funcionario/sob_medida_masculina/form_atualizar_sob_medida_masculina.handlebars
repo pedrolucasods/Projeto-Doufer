@@ -1,0 +1,74 @@
+<button id="back" type="button" onclick="voltar()" aria-label="Voltar">
+    <i class="fas fa-home"></i>
+</button>
+
+{{#if msg}}
+<div id="msg" class="d-flex gap-3 alert alert-success alert-dismissible fade show position-fixed top-0 end-0 me-5 m-3">
+    <i class="bi bi-check-square-fill text-success"></i>
+    <p class="fw-bold mb-0">{{msg}}</p>
+</div>
+{{/if}}
+
+{{#if error}}
+<div id="errordiv" class="d-flex gap-3 alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 me-5 m-3">
+    <i class="bi bi-x-square-fill text-danger"></i>
+    <p class="fw-bold mb-0">{{error}}</p>
+</div>
+{{/if}}
+
+<main class="page-shell">
+    <section class="form-card">
+        <div class="card-body">
+            <h1 class="form-title">Atualizar sob medida masculina</h1>
+            <p class="form-subtitle">Edite as medidas sob medida do funcionário.</p>
+
+            <form id="form" class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="inputOmbro" class="form-label">Ombro</label>
+                    <input type="text" class="form-control" id="inputOmbro" name="ombro" value="{{medidas.ombro}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputCircunferenciaTorax" class="form-label">Circunferência do tórax</label>
+                    <input type="text" class="form-control" id="inputCircunferenciaTorax" name="circunferencia_torax" value="{{medidas.circunferencia_torax}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputCircunferenciaAbdomen" class="form-label">Circunferência do abdômen</label>
+                    <input type="text" class="form-control" id="inputCircunferenciaAbdomen" name="circunferencia_abdomen" value="{{medidas.circunferencia_abdomen}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputCosta" class="form-label">Costa</label>
+                    <input type="text" class="form-control" id="inputCosta" name="costa" value="{{medidas.costa}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputComprimentoManga" class="form-label">Comprimento da manga</label>
+                    <input type="text" class="form-control" id="inputComprimentoManga" name="comprimento_manga" value="{{medidas.comprimento_manga}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputLarguraPunho" class="form-label">Largura do punho</label>
+                    <input type="text" class="form-control" id="inputLarguraPunho" name="largura_punho" value="{{medidas.largura_punho}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputLarguraManga" class="form-label">Largura da manga</label>
+                    <input type="text" class="form-control" id="inputLarguraManga" name="largura_manga" value="{{medidas.largura_manga}}">
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="inputComprimentoCorpo" class="form-label">Comprimento do corpo</label>
+                    <input type="text" class="form-control" id="inputComprimentoCorpo" name="comprimento_corpo" value="{{medidas.comprimento_corpo}}">
+                </div>
+
+                <input id="medidaId" type="hidden" value="{{medidas.id}}">
+
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
