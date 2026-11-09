@@ -1,7 +1,5 @@
 const FuncionarioService = require('../services/funcionario')
 const {cadastroFuncionarioSchema, atualizarFuncionarioSchema} = require('../validators')
-const {ValidatorCadastroFuncionario} = require('../validators/funcionario/cadastro_funcionarios_validator')
-const {ValidatorAtualizarFuncionario} = require('../validators/funcionario/atualizar_funcionarios_validator')
 
 class Funcionario{
     async listar(req,res){
