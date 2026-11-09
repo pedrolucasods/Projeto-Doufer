@@ -1,5 +1,5 @@
 const ClienteService = require('../services/cliente')
-const { cadastroClienteSchema, editarClienteSchema } = require('../validators')
+const { cadastroClienteSchema, atualizarClienteSchema } = require('../validators')
 class Cliente{
 
     // listar clientes
@@ -47,7 +47,7 @@ class Cliente{
         try {
             let Dados = req.body
             Dados.cliente_id = req.params.id
-            const validar_dados = editarClienteSchema.safeParse(Dados)
+            const validar_dados = atualizarClienteSchema.safeParse(Dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(

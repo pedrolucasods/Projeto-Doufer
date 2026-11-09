@@ -1,6 +1,6 @@
 const { z } = require('zod')
 
-const editarClienteSchema = z.object({
+const atualizarClienteSchema = z.object({
     tipo_cliente: z.enum(['empresa', 'pessoa'], { error: 'Tipo de Cliente Inválido!' }),
     nome: z.string().min(2, 'O nome é obrigatório!').max(100),
     nome_empresa: z.string().min(2,"Nome Inválido! da Empresa!").max(100).optional(),
@@ -24,4 +24,4 @@ const editarClienteSchema = z.object({
     }
 })
 
-module.exports = { editarClienteSchema }
+module.exports = { atualizarClienteSchema }

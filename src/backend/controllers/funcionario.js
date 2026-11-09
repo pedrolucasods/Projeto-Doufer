@@ -1,4 +1,5 @@
 const FuncionarioService = require('../services/funcionario')
+const {cadastroFuncionarioSchema, atualizarFuncionarioSchema} = require('../validators')
 const {ValidatorCadastroFuncionario} = require('../validators/funcionario/cadastro_funcionarios_validator')
 const {ValidatorAtualizarFuncionario} = require('../validators/funcionario/atualizar_funcionarios_validator')
 
@@ -48,9 +49,13 @@ class Funcionario{
     async cadastrar(req,res){
         try {
             const dados = req.body
-            const validar_dados = await ValidatorCadastroFuncionario(dados,res)
+            const validar_dados = cadastroFuncionarioSchema.safeParse(dados)
             if(!validar_dados){
-                return
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro=> erro.message
+                    )
+                })
             }
             const cadastro = await FuncionarioService.cadastrar(dados)
             return res.json({
@@ -80,9 +85,13 @@ class Funcionario{
     async atualizar(req,res){
         try {
             const dados = req.body
-            const validar_dados = await ValidatorAtualizarFuncionario(dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = atualizarFuncionarioSchema.safeParse(dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro => erro.message
+                    )
+                })
             }
             const atualizar = await FuncionarioService.atualizar(dados)
             return res.json({
