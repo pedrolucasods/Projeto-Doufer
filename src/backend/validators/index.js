@@ -6,6 +6,7 @@ const { cadastroPedidoSchema } = require('./schemas/pedidos/cadastro_pedido.sche
 const { formCadastroTipoClienteSchema } = require('./schemas/pedidos/form_cadastro_tipo_cliente.schema')
 
 const { cadastroMedidaClienteSchema } = require('./schemas/medidas/cliente/cadastro_medida_cliente.schema')
+const { atualizarMedidaClienteSchema } = require('./schemas/medidas/cliente/atualizar_medida_cliente.schema')
 
 module.exports = { 
     cadastroClienteSchema,
@@ -14,5 +15,6 @@ module.exports = {
     atualizarFuncionarioSchema,
     cadastroPedidoSchema,
     formCadastroTipoClienteSchema,
-    cadastroMedidaClienteSchema
+    cadastroMedidaClienteSchema,
+    atualizarMedidaClienteSchema
 }

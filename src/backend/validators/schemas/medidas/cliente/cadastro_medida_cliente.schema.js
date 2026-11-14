@@ -1,7 +1,7 @@
 const { z } = require('zod')
 const { camposMedidaPadraoCliente,
     camposMedidaSobMedidaMasculinaCliente,
-    camposMedidaSobMedidFemininaCliente } = require('./campos_medidas_clientes.schema')
+    camposMedidaSobMedidFemininaCliente } = require('./campos_cadastro_medidas_clientes.schema')
 
 
 const cadastroMedidaClienteSchema = z.discriminatedUnion("tipo_medida",[
