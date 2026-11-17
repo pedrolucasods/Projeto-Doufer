@@ -3,13 +3,13 @@ const ServiceItemPedidoMedida = require('../services/medidas/item_pedido_medida'
 const ServiceMedidaCliente = require('../services/medidas/medidas_clientes')
 const ServiceMedidaFuncionario = require('../services/medidas/medidas_funcionarios')
 const {cadastroMedidaClienteSchema,
-    atualizarMedidaClienteSchema } = require('../validators')
+    atualizarMedidaClienteSchema,
+    deletarMedidaClienteSchema } = require('../validators')
 
 const {ValidatorCadastroMedidaFuncionario} = require('../validators/medidas/cadastro_medidas_funcionario')
 const {ValidadorCadastroMedidaItemPedido} = require('../validators/medidas/cadastro_medidas_item_pedido')
 const {ValidatorAtualizarMedidaItemPedido} = require('../validators/medidas/atualizar_medidas_item_pedido')
 const {ValidatorAtualizarMedidaFuncionario} = require('../validators/medidas/atualizar_medida_funcionario')
-const {ValidatorDeletarMedidaCliente} = require('../validators/medidas/deletar_medida_cliente')
 const {ValidatorDeletarMedidaFuncionario} = require('../validators/medidas/deletar_medida_funcionario')
 class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
@@ -144,9 +144,13 @@ class Medida{
     async deletar_medida_cliente(req,res){
         try {
             const dados = req.body
-            const validar_dados = await ValidatorDeletarMedidaCliente(dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = deletarMedidaClienteSchema.safeParse(dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    error: validar_dados.error.issues.map(
+                        erro=>erro.message
+                    )
+                })
             }
             const deletarMedida = await ServiceMedidaCliente.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
