@@ -12,9 +12,6 @@ const {cadastroMedidaClienteSchema,
     cadastroMedidaItemPedidoSchema,
     atualizarMedidaItemPedidoSchema } = require('../validators')
 
-const {ValidadorCadastroMedidaItemPedido} = require('../validators/medidas/cadastro_medidas_item_pedido')
-const {ValidatorAtualizarMedidaItemPedido} = require('../validators/medidas/atualizar_medidas_item_pedido')
-const {ValidatorDeletarMedidaFuncionario} = require('../validators/medidas/deletar_medida_funcionario')
 class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
         try {
