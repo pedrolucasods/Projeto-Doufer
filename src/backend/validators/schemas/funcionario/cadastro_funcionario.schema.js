@@ -6,8 +6,8 @@ const cadastroFuncionarioSchema = z.object({
     telefone:z.string().min(10,{error:"Telefone Inválido!"}).max(11, {error:"Telefone Inválido!"}).optional()
 }).superRefine((data,ctx)=>{
     const validar_telefone = /^[0-9()-\s]+$/
-    const numero_telefone = (data.telefone).replace(/\D/g, '')
     if(data.telefone){
+        const numero_telefone = (data.telefone).replace(/\D/g, '')
         if(!validar_telefone.test(numero_telefone)){
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,

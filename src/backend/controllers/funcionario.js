@@ -48,7 +48,7 @@ class Funcionario{
         try {
             const dados = req.body
             const validar_dados = cadastroFuncionarioSchema.safeParse(dados)
-            if(!validar_dados){
+            if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(
                         erro=> erro.message
