@@ -8,6 +8,7 @@ const {cadastroMedidaClienteSchema,
     deletarMedidaClienteSchema,
     cadastroMedidaFuncionarioSchema,
     atualizarMedidaFuncionarioSchema,
+    deletarMedidaFuncionarioSchema,
     cadastroMedidaItemPedidoSchema,
     atualizarMedidaItemPedidoSchema } = require('../validators')
 
@@ -382,9 +383,13 @@ class Medida{
     async deletar_medida_funcionario(req,res){
         try {
             const dados = req.body
-            const validar_dados = await ValidatorDeletarMedidaFuncionario(dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = deletarMedidaFuncionarioSchema.safeParse(dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    error: validar_dados.error.issues.map(
+                        erro=>erro.message
+                    )
+                })
             }
             const deletarMedida = await ServiceMedidaFuncionario.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
