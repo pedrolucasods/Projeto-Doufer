@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 })
 form.addEventListener('submit', async function (e) {
     e.preventDefault()
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
-    let medidaId = sessionStorage.getItem('medida_id_sob_feminina')
+    const funcionarioId = +sessionStorage.getItem('funcionarioId')
+    let medidaId = +sessionStorage.getItem('medida_id_sob_feminina')
     console.log(medidaId)
     // montando o body
     let busto = document.getElementById('inputBusto').value

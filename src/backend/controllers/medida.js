@@ -6,11 +6,11 @@ const ServiceMedidaFuncionario = require('../services/medidas/medidas_funcionari
 const {cadastroMedidaClienteSchema,
     atualizarMedidaClienteSchema,
     deletarMedidaClienteSchema,
-    cadastroMedidaFuncionarioSchema } = require('../validators')
+    cadastroMedidaFuncionarioSchema,
+    atualizarMedidaFuncionarioSchema } = require('../validators')
 
 const {ValidadorCadastroMedidaItemPedido} = require('../validators/medidas/cadastro_medidas_item_pedido')
 const {ValidatorAtualizarMedidaItemPedido} = require('../validators/medidas/atualizar_medidas_item_pedido')
-const {ValidatorAtualizarMedidaFuncionario} = require('../validators/medidas/atualizar_medida_funcionario')
 const {ValidatorDeletarMedidaFuncionario} = require('../validators/medidas/deletar_medida_funcionario')
 class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
@@ -354,9 +354,13 @@ class Medida{
     async atualizar_medida_funcionario(req,res){
         try {
             const dados = req.body
-            const validar_dados = ValidatorAtualizarMedidaFuncionario(dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = atualizarMedidaFuncionarioSchema.safeParse(dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    error: validar_dados.error.issues.map(
+                        erro=>erro.message
+                    )
+                })
             }
             const atualizar = await ServiceMedidaFuncionario.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})

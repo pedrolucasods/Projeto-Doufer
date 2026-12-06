@@ -4,19 +4,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 })
 form.addEventListener('submit', async function (e) {
     e.preventDefault()
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
-    let medidaId = sessionStorage.getItem('medida_id_sob_masculina')
-    console.log(medidaId)
-    // montando o body
-    // let busto = document.getElementById('inputBusto').value
-    // let cintura = document.getElementById('inputCintura').value
-    // let quadril = document.getElementById('inputQuadril').value
-    // let comprimento = document.getElementById('inputComprimento').value
-    // let ombro = document.getElementById('inputOmbro').value
-    // let costas = document.getElementById('inputCostas').value
-    // let comprimento_da_manga = document.getElementById('inputCManga').value
-    // let largura_da_manga = document.getElementById('inputLManga').value
-
+    const funcionarioId = +sessionStorage.getItem('funcionarioId')
+    let medidaId = +sessionStorage.getItem('medida_id_sob_masculina')
     let Medidas = {
         sexo: "masculino",
         ombro : document.getElementById('inputOmbro').value,
