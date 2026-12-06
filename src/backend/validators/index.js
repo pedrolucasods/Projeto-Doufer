@@ -12,6 +12,8 @@ const { deletarMedidaClienteSchema } = require('./schemas/medidas/cliente/deleta
 const { cadastroMedidaFuncionarioSchema } = require('./schemas/medidas/funcionario/cadastro_medida_funcionario.schema')
 const { atualizarMedidaFuncionarioSchema } = require('./schemas/medidas/funcionario/atualizar_medida_funcionario.schema')
 
+const { cadastroMedidaItemPedidoSchema } = require('./schemas/medidas/item_pedido/cadastro_medida_item_pedido.schema')
+
 module.exports = { 
     cadastroClienteSchema,
     atualizarClienteSchema,
@@ -23,5 +25,6 @@ module.exports = {
     atualizarMedidaClienteSchema,
     deletarMedidaClienteSchema,
     cadastroMedidaFuncionarioSchema,
-    atualizarMedidaFuncionarioSchema
+    atualizarMedidaFuncionarioSchema,
+    cadastroMedidaItemPedidoSchema
 }

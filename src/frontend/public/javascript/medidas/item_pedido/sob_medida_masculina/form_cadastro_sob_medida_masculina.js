@@ -5,11 +5,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         const url = window.location.pathname
         const parametros = url.split('/')
-        const item_id = parametros[3]
+        const item_id = +parametros[3]
         e.preventDefault()
         let dados = {
             item_pedido_id:item_id,
-            quantidade:document.getElementById('quantidade').value,
+            quantidade:+document.getElementById('quantidade').value,
             tipo_medida:"sob_medida",
             medidas:[{
                 sexo:'masculino',
