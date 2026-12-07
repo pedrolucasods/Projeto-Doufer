@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formAddMedidaPadrao')
-    const clienteId = sessionStorage.getItem('clienteId')
+    const clienteId = +sessionStorage.getItem('clienteId')
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         let dados = {

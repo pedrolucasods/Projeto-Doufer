@@ -3,7 +3,7 @@
 
     if (!form) return
 
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
+    const funcionarioId = +sessionStorage.getItem('funcionarioId')
 
     form.addEventListener('submit', (e) => {
         e.preventDefault()
@@ -16,7 +16,7 @@
         const dados = {
             tipo_medida: 'padrao',
             medidas: [{
-                funcionario_id: Number(funcionarioId),
+                funcionario_id: funcionarioId,
                 sexo: document.getElementById('sexo').value,
                 tamanho: document.getElementById('tamanho').value,
                 ajuste: document.getElementById('ajuste').value

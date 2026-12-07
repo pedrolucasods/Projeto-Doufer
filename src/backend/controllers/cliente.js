@@ -1,8 +1,5 @@
-const modelCliente = require('../models/cliente')
 const ClienteService = require('../services/cliente')
-const PedidoService = require('../services/pedido')
-const {ValidatorCadastroCliente} = require('../validators/clientes/cadastro_clientes_validator')
-const {ValidatorEdicaoCliente} = require('../validators/clientes/editar_cliente_validator')
+const { cadastroClienteSchema, atualizarClienteSchema } = require('../validators')
 class Cliente{
 
     // listar clientes
@@ -27,9 +24,13 @@ class Cliente{
     async cadastrar(req,res){
         try {
             const Dados =  req.body
-            const validar_dados = await ValidatorCadastroCliente(Dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = cadastroClienteSchema.safeParse(Dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro => erro.message
+                    )
+                })
             }
             await ClienteService.cadastrar(Dados)
             return res.json({
@@ -46,9 +47,13 @@ class Cliente{
         try {
             let Dados = req.body
             Dados.cliente_id = req.params.id
-            const validar_dados = await ValidatorEdicaoCliente(Dados,res)
-            if(!validar_dados){
-                return
+            const validar_dados = atualizarClienteSchema.safeParse(Dados)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro=>erro.message
+                    )
+                })
             }
             
             await ClienteService.editar(Dados)

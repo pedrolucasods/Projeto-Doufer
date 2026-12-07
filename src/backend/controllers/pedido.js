@@ -3,8 +3,8 @@ const modelItensPedido = require('../models/itensPedidos')
 const modelCliente = require('../models/cliente')
 const PedidoService = require('../services/pedido')
 const ClienteService = require('../services/cliente')
-const {ValidatorTipoClienteForms} = require('../validators/pedidos/form_cadastro_tipo_cliente')
-const {ValidatorCadastroPedido} = require('../validators/pedidos/cadastro_pedido')
+const { cadastroPedidoSchema, formCadastroTipoClienteSchema } = require('../validators')
+
 
 class Pedido{
     // listar Pedidos
@@ -30,9 +30,13 @@ class Pedido{
     async formCadastrarPedido(req,res){
         try {
             let tipoCliente = req.query.tipo
-            const validar_dados = await ValidatorTipoClienteForms(tipoCliente,res)
-            if(!validar_dados){
-                return
+            const validar_dados = formCadastroTipoClienteSchema.safeParse(tipoCliente)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro => erro.message
+                    )
+                })
             }
             let clientes = await ClienteService.listarClientesPorTipo(tipoCliente)
             return res.render('addpedido',{
@@ -52,9 +56,14 @@ class Pedido{
     // cadastrar pedido
     async cadastrarPedido(req,res){
         try {
-            const validar_dados = await ValidatorCadastroPedido(req.body,res)
-            if(!validar_dados){
-                return
+            const pedidoBody = req.body
+            const validar_dados = cadastroPedidoSchema.safeParse(pedidoBody)
+            if(!validar_dados.success){
+                return res.status(400).json({
+                    mensagens: validar_dados.error.issues.map(
+                        erro => erro.message
+                    )
+                })
             }
             let pedido = await PedidoService.cadastrar(req.body)
                 return res.json({

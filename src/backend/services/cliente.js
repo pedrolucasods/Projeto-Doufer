@@ -16,8 +16,9 @@ class ClienteService{
 
     async buscarCliente(parametro){
         let cliente = ''
-        if(parametro.includes('.') && parametro.includes('-')){
-            cliente = await modelCliente.findOne({where:{'cpf':parametro}})     
+        const parametroString = toString(parametro)
+        if(parametroString.includes('.') && parametroString.includes('-')){
+            cliente = await modelCliente.findOne({where:{'cpf':parametroString}})     
         }else{
             cliente = await modelCliente.findOne({where:{'id':parametro}})
             if(!cliente){

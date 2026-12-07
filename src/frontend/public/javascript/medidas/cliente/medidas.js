@@ -57,7 +57,7 @@ function abrirModalpadrao(){
 
 async function deletarMedidaSobMedidaFeminina(medida_id){
      try {
-        const clienteid = sessionStorage.getItem('clienteId')
+        const clienteid = +sessionStorage.getItem('clienteId')
         const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:clienteid,medidas:[{sexo:"feminino"}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
@@ -80,7 +80,7 @@ async function deletarMedidaSobMedidaFeminina(medida_id){
 
 async function deletarMedidaSobMedidaMasculina(medida_id){
      try {
-        const clienteid = sessionStorage.getItem('clienteId')
+        const clienteid = +sessionStorage.getItem('clienteId')
         const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:clienteid,medidas:[{sexo:"masculino"}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
@@ -103,7 +103,7 @@ async function deletarMedidaSobMedidaMasculina(medida_id){
 
 async function deletarMedidaPadrao(medidaId,sexo) {
     try {
-        const clienteid = sessionStorage.getItem('clienteId')
+        const clienteid = +sessionStorage.getItem('clienteId')
         const dados = {tipo_medida:"padrao",medida_id:medidaId,cliente_id:clienteid,medidas:[{sexo:sexo}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",

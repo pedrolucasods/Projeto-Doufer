@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         const url = window.location.pathname
         const partes = url.split('/')
-        const funcionarioId = sessionStorage.getItem('funcionarioId')
+        const funcionarioId = +sessionStorage.getItem('funcionarioId')
         const dados = {
             tipo_medida:"sob_medida",
             medidas:[
