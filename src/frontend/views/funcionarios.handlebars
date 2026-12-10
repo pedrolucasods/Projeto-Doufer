@@ -1,5 +1,5 @@
 <!-- Botão Voltar Fixo -->
-<button id="back" type="button" onclick="voltar()" title="Voltar">
+<button data-cliente-id="{{cliente_id}}" id="back" type="button"title="Voltar">
     <i class="fas fa-arrow-left"></i>
 </button>
 
@@ -79,12 +79,12 @@
 
                         <!-- Rodapé do Card com Ações Solicitadas -->
                         <footer class="funcionario-actions">
-                            <button class="btn btn-action btn-medidas" onclick="verMedidas({{this.id}})" title="Medidas do Funcionário">
+                            <button id="btn-medidas" data-funcionario-id="{{this.id}}" class="btn btn-action btn-medidas" title="Medidas do Funcionário">
                                 <i class="fas fa-ruler-combined"></i> Medidas
                             </button>
                             
                             <div class="actions-group-right">
-                                <button class="btn btn-action btn-edit" onclick="editarFuncionario({{this.id}})" title="Editar Colaborador">
+                                <button id="btn-editar" class="btn btn-action btn-edit" title="Editar Colaborador">
                                     <i class="fas fa-pen"></i>
                                 </button>
                                 <button class="btn btn-action btn-delete" data-bs-toggle="modal" data-bs-target="#modalExcluirFuncionario" onclick="abrirModalExcluir({{this.id}}, '{{this.nome}}')" title="Excluir Colaborador">
@@ -112,7 +112,7 @@
                     </div>
                     <h3>Nenhum funcionário cadastrado</h3>
                     <p>Esta empresa ainda não possui colaboradores vinculados.</p>
-                    <button class="btn btn-primary" onclick="cadastrarFuncionario()">
+                    <button id="btnAddFuncionario" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Cadastrar Primeiro Funcionário
                     </button>
                 </div>

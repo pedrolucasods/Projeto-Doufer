@@ -1,17 +1,22 @@
 document.addEventListener("DOMContentLoaded",async function(){
     mascara()
     const form = document.getElementById("form-cadastro")
+    const btnback = document.getElementById("back")
+    const clienteId = +form.dataset.clienteId
     form.addEventListener("submit",(e)=>{
         e.preventDefault()
-        const cliente_id = sessionStorage.getItem("clienteId")
         const dados = {
-            cliente_id:cliente_id,
+            cliente_id:clienteId,
             nome:document.getElementById("nome").value,
             telefone:document.getElementById("telefone").value
         }
         cadastrarFuncionario(dados)
     })
-    
+
+    btnback.addEventListener("click",()=>{
+        console.log(clienteId)
+        window.location.href = `/funcionarios/empresa/${clienteId}`
+    })
 })
 
 async function cadastrarFuncionario(dados){
@@ -29,14 +34,14 @@ async function cadastrarFuncionario(dados){
         }
         window.location.href = `/funcionarios/empresa/${dados.cliente_id}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/funcionarios/cadastro?error=${error}`
+        console.log("error")
+        window.location.href = `/funcionarios/empresa/${dados.cliente_id}/cadastro?error=${error}`
     }
 }
 
-function voltar(){
-    const cliente_id = sessionStorage.getItem("clienteId")
-    window.location.href = `/funcionarios/empresa/${cliente_id}`
-}
+
+    
+
 
 function mascara() {
 

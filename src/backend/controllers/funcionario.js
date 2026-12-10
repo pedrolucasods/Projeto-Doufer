@@ -6,7 +6,6 @@ class Funcionario{
         try {
             const cliente_id = req.params.id
             const funcionarios = await FuncionarioService.listar(cliente_id)
-            // return res.send(funcionarios)
             return res.render('funcionarios',{
                 stylesheet:'funcionarios.css',
                 script:'funcionarios.js',
@@ -33,9 +32,11 @@ class Funcionario{
 
     async formulario_cadastrar_funcionario(req,res){
         try {
+            const clienteId = req.params.id
             return res.render('addFuncionario',{
                 stylesheet:'addFuncionario.css',
                 script:'addFuncionario.js',
+                clienteId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -47,6 +48,7 @@ class Funcionario{
     async cadastrar(req,res){
         try {
             const dados = req.body
+            dados.telefone = dados.telefone.replace(/\D/g, "")
             const validar_dados = cadastroFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({

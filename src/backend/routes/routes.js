@@ -36,11 +36,12 @@ router.use('/clientes',clientes)
 // funcionarios
 funcionarios.get("/empresa/:id",controllers.funcionarios.listar)
 
+funcionarios.get('/empresa/:id/cadastro',controllers.funcionarios.formulario_cadastrar_funcionario)
+
 funcionarios.route('/')
     .post(controllers.funcionarios.cadastrar)
     .put(controllers.funcionarios.atualizar)
 
-funcionarios.get('/cadastro',controllers.funcionarios.formulario_cadastrar_funcionario)
 funcionarios.get('/atualizar/:id',controllers.funcionarios.formulario_atualizar_funcionario)
 
 funcionarios.route('/:id')

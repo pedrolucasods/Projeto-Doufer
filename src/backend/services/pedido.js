@@ -232,13 +232,15 @@ class Pedido{
     async pedidosCliente(id){
         let dados = await sequelize.query(`
             SELECT
+                json_object(
+                    'id', cliente_id,
+                    'nome',nome_cliente
+                ) AS cliente,
                 json_group_array(
                     json_object(
                         'id',pedido_id,
-                        'cliente_id', cliente_id,
                         'data',data,
                         'status',status,
-                        'nome',nome_cliente,
                         'total',valor_total,
                         'itens',json(itens_do_pedido)
                     )
@@ -270,7 +272,7 @@ class Pedido{
                 type: QueryTypes.SELECT,
                 plain: true
             })
-        
+        dados.cliente = JSON.parse(dados.cliente)
         dados.pedidos = JSON.parse(dados.pedidos)
         return dados
     }

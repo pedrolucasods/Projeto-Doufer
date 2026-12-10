@@ -11,16 +11,20 @@ class Funcionario{
         // const funcios = await modelFuncionario.findAll({where:{cliente_id:cliente.id}})
         let dados = await sequelize.query(`
             SELECT
+                c.id AS cliente_id,
                 c.nome_empresa,
-                JSON_GROUP_ARRAY(
-                    JSON_OBJECT(
-                        'id',f.id,
-                        'nome',f.nome,
-                        'telefone',f.telefone
+                CASE 
+                    WHEN COUNT(f.id) = 0 THEN JSON('[]')
+                    ELSE JSON_GROUP_ARRAY(
+                        JSON_OBJECT(
+                            'id',f.id,
+                            'nome',f.nome,
+                            'telefone',f.telefone
+                        )
                     )
-                ) AS funcionarios
+                END AS funcionarios
             FROM funcionarios f
-            INNER JOIN clientes c ON f.cliente_id = c.id
+            RIGHT JOIN clientes c ON f.cliente_id = c.id
             WHERE c.id = :id;
         `,{
             replacements:{id:cliente.id},

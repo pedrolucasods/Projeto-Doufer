@@ -1,5 +1,5 @@
 <!-- Botão Voltar Fixo -->
-<button id="back" type="button" onclick="voltar()" title="Voltar">
+<button data-cliente-id="{{cliente_id}}" id="back" type="button" title="Voltar">
     <i class="fas fa-arrow-left"></i>
 </button>
 
@@ -33,7 +33,7 @@
         </header>
 
         <!-- Formulário de Cadastro -->
-        <form id="form-cadastro">
+        <form id="form-cadastro" data-cliente-id="{{clienteId}}">
             <div class="form-body">
                 
                 <!-- Campo Nome -->

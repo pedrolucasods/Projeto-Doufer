@@ -1,5 +1,3 @@
-const cliente = require("../../../backend/services/cliente")
-
 const newpedidobtn = document.getElementById('newpedido')
 let idDeletarPedido = null
 let idEditarPedido = null
@@ -49,7 +47,10 @@ function detalhesPedido(id){
     window.location.href = `/pedidos/detalhes/${id}`
 }
 
-function voltar(){
-    const cliente_id = sessionStorage.getItem('clienteId')
+const btnback = document.getElementById("back")
+const cliente_id = btnback.dataset.clienteId
+
+btnback.addEventListener("click",()=>{
     window.location.href = `/clientes/detalhes/${cliente_id}`
-}
+})
+
