@@ -78,19 +78,18 @@ class Pedido{
     async formEditarPedido(req,res){
         try {
             const dados = await PedidoService.editar_pedido_dados(req.params.id)
+            const returnUrl = req.params.clienteId
+                ? `/pedidos/PedidosCliente/${req.params.clienteId}`
+                : '/pedidos'
+
             return res.render('editarPedido', {
-                    stylesheet:'editarPedido.css',
-                    script:'editarpedido.js',
-                    Pedidoid:dados.pedido_id,
-                    pedido_status:dados.pedido_status,
-                    pedido_id_cliente:dados.cliente_id,
-                    pedido_data:dados.pedido_data,
-                    nome:dados.nome_cliente,
-                    nome_empresa:dados.nome_empresa,
-                    ItensPedido:JSON.stringify(dados.itens),
-                    error:req.query.error || null,
-                    msg: req.query.msg || null
-                })
+                stylesheet: 'editarPedido.css',
+                script: 'editarpedido.js',
+                dados,
+                returnUrl,
+                error: req.query.error || null,
+                msg: req.query.msg || null
+            })
 
         } catch (error) {
             return res.status(500).send(`Erro ao editar pedido: ${error}`)

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formAddMedidaPadrao')
-    const clienteId = +sessionStorage.getItem('clienteId')
+    const clienteId = Number(form.dataset.clienteId)
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         let dados = {
@@ -31,11 +31,11 @@ async function adicionarMedida(dados,clienteId){
         }
         window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/medidas/clientes/padrao?error=${error}`
+        window.location.href = `/medidas/clientes/${clienteId}/cadastro/padrao?error=${error}`
     }
 }
 function voltar(){
-    const clienteId = sessionStorage.getItem('clienteId')
+    const clienteId = document.getElementById('formAddMedidaPadrao').dataset.clienteId
     window.location.href = `/medidas/clientes/listar/${clienteId}`   
 }
 

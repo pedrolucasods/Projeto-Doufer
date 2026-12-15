@@ -1,6 +1,6 @@
-const cliente = require("../../../backend/services/cliente")
-
 const newpedidobtn = document.getElementById('newpedido')
+const btnback = document.getElementById("back")
+const cliente_id = btnback.dataset.clienteId
 let idDeletarPedido = null
 let idEditarPedido = null
 
@@ -39,9 +39,8 @@ function fecharModal(){
 }
 
 async function editarPedido(id){
-    let tela = sessionStorage.setItem('tela','pedido_cliente')
     idEditarPedido = await id
-    window.location.href = `/pedidos/editar/${idEditarPedido}`
+    window.location.href = `/pedidos/editar/${idEditarPedido}/cliente/${cliente_id}`
     
 }
 
@@ -49,7 +48,7 @@ function detalhesPedido(id){
     window.location.href = `/pedidos/detalhes/${id}`
 }
 
-function voltar(){
-    const cliente_id = sessionStorage.getItem('clienteId')
+btnback.addEventListener("click",()=>{
     window.location.href = `/clientes/detalhes/${cliente_id}`
-}
+})
+

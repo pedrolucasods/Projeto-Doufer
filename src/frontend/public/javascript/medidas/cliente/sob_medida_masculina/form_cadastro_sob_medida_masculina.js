@@ -3,9 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('form')
     form.addEventListener('submit', (e)=>{
         e.preventDefault()
-        const url = window.location.pathname
-        const partes = url.split('/')
-        const clienteId = +sessionStorage.getItem('clienteId')
+        const clienteId = Number(form.dataset.clienteId)
         const dados = {
             tipo_medida:"sob_medida",
             medidas:[
@@ -59,12 +57,12 @@ async function adicionarMedida(medidas,clienteId){
         window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
     } catch (error) {
         console.log(error)
-        window.location.href = `/medidas/clientes?error=${error}`
+        window.location.href = `/medidas/clientes/${clienteId}/cadastro/sob/masculina?error=${error}`
     }
 }
 
 function voltar(){
-    cliente_id = sessionStorage.getItem('clienteId')
+    const cliente_id = document.getElementById('form').dataset.clienteId
     window.location.href = `/medidas/clientes/listar/${cliente_id}`
 }
 

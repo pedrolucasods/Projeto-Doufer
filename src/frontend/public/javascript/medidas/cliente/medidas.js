@@ -1,47 +1,42 @@
+const medidasContainer = document.getElementById('container-medidas')
+const clienteId = medidasContainer.dataset.clienteId
+
 function voltar(id){
     window.location.href = `/clientes/detalhes/${id}`
 }
 
 function atualizarMedidasSobMedidaFeminina(id){
-    let medida_id = sessionStorage.setItem('medida_id_sob_feminina',id)
-    window.location.href = `/medidas/clientes/${id}/sob/feminina`
+    window.location.href = `/medidas/clientes/${clienteId}/${id}/sob/feminina`
 }
 
 function atualizarMedidasSobMedidaMasculina(id){
-    let medida_id = sessionStorage.setItem('medida_id_sob_masculina',id)
-    window.location.href = `/medidas/clientes/${id}/sob/masculina`
+    window.location.href = `/medidas/clientes/${clienteId}/${id}/sob/masculina`
 }
 
 function atualizarMedidasPadrao(medidaId){
-    let medida_id = sessionStorage.setItem('medida_id_padrao',medidaId)
-    window.location.href = `/medidas/clientes/${medidaId}/padrao`
+    window.location.href = `/medidas/clientes/${clienteId}/${medidaId}/padrao`
 }
 
 function cadastrarMedidasSobMedidaFeminina(id){
-    let clientId = sessionStorage.setItem('clienteId',id)
-    window.location.href = `/medidas/clientes/sob/feminina`
+    window.location.href = `/medidas/clientes/${id}/cadastro/sob/feminina`
 }
 
 function cadastrarMedidasSobMedidaMasculina(id){
-    let clientId = sessionStorage.setItem('clienteId',id)
-    window.location.href = `/medidas/clientes/sob/masculina`
+    window.location.href = `/medidas/clientes/${id}/cadastro/sob/masculina`
 }
 
 function cadastrarMedidasPadrao(id){
-    let clientId = sessionStorage.setItem('clienteId',id)
-    window.location.href = `/medidas/clientes/padrao`
+    window.location.href = `/medidas/clientes/${id}/cadastro/padrao`
 }
 
-function abrirModalSobMedidaFeminina(id){
-    const clienteId = sessionStorage.setItem('clienteId',id)
+function abrirModalSobMedidaFeminina(){
     const modalElement = document.getElementById("meumodal")
     const modal = new bootstrap.Modal(modalElement)
 
     modal.show()
 }
 
-function abrirModalSobMedidaMasculina(id){
-    const clienteId = sessionStorage.setItem('clienteId',id)
+function abrirModalSobMedidaMasculina(){
     const modalElement = document.getElementById("meumodalmasculino")
     const modal = new bootstrap.Modal(modalElement)
 
@@ -57,8 +52,7 @@ function abrirModalpadrao(){
 
 async function deletarMedidaSobMedidaFeminina(medida_id){
      try {
-        const clienteid = +sessionStorage.getItem('clienteId')
-        const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:clienteid,medidas:[{sexo:"feminino"}]}
+        const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:+clienteId,medidas:[{sexo:"feminino"}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
             headers:{
@@ -70,18 +64,15 @@ async function deletarMedidaSobMedidaFeminina(medida_id){
         if(!response.ok){
             throw new Error(data.erro)
         }
-        window.location.href = `/medidas/clientes/listar/${clienteid}?msg=${data.msg}`
+        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
      } catch (error) {
-        const clienteid = sessionStorage.getItem('clienteId')
-        const erro = error
-        window.location.href= `/medidas/clientes/listar/${clienteid}?error=${erro}`
+        window.location.href= `/medidas/clientes/listar/${clienteId}?error=${error}`
      }
 }
 
 async function deletarMedidaSobMedidaMasculina(medida_id){
      try {
-        const clienteid = +sessionStorage.getItem('clienteId')
-        const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:clienteid,medidas:[{sexo:"masculino"}]}
+        const dados = {tipo_medida:"sob_medida",medida_id:medida_id,cliente_id:+clienteId,medidas:[{sexo:"masculino"}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
             headers:{
@@ -93,18 +84,15 @@ async function deletarMedidaSobMedidaMasculina(medida_id){
         if(!response.ok){
             throw new Error(data.erro)
         }
-        window.location.href = `/medidas/clientes/listar/${clienteid}?msg=${data.msg}`
+        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
      } catch (error) {
-        const clienteid = sessionStorage.getItem('clienteId')
-        const erro = error
-        window.location.href= `/medidas/clientes/listar/${clienteid}?error=${erro}`
+        window.location.href= `/medidas/clientes/listar/${clienteId}?error=${error}`
      }
 }
 
 async function deletarMedidaPadrao(medidaId,sexo) {
     try {
-        const clienteid = +sessionStorage.getItem('clienteId')
-        const dados = {tipo_medida:"padrao",medida_id:medidaId,cliente_id:clienteid,medidas:[{sexo:sexo}]}
+        const dados = {tipo_medida:"padrao",medida_id:medidaId,cliente_id:+clienteId,medidas:[{sexo:sexo}]}
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
             headers:{
@@ -116,10 +104,9 @@ async function deletarMedidaPadrao(medidaId,sexo) {
         if(!response.ok){
             throw new Error(data.erro)
         }
-        window.location.href = `/medidas/clientes/listar/${clienteid}?msg=${data.msg}`
+        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
      } catch (error) {
-        const erro = error
-        window.location.href= `/medidas/clientes/listar/${clienteid}?error=${erro}`
+        window.location.href= `/medidas/clientes/listar/${clienteId}?error=${error}`
      }
 }
 
@@ -132,8 +119,6 @@ function alternarTipoSobMedida(tipo) {
     const actionsFem = document.getElementById('actions-feminina');
     const actionsMasc = document.getElementById('actions-masculina');
     const adicionaButtons = document.querySelectorAll('.btn-adicionar-sob-medida');
-    const clienteId = sessionStorage.getItem('clienteId');
-
     if (tag) {
         tag.textContent = tipo === 'feminina' ? 'Feminina' : 'Masculina';
     }

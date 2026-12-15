@@ -28,7 +28,7 @@ class Helpers{
         return (a == b ? 'selected' : '')
     }
 
-    json(contex){
+    json(context){
         return JSON.stringify(context)
     }
 

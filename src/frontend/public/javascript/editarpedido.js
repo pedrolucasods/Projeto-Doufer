@@ -294,11 +294,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             ItensExcluir: excluirItens
         }
         e.preventDefault()
-        const url = window.location.pathname
-        const partes = url.split('/')
-        const pedidoId = partes[partes.length - 1]
+        const pedidoId = form.dataset.pedidoId
         editarPedido(pedido, pedidoId)
-
     })
 })
 
@@ -315,21 +312,15 @@ async function editarPedido(pedido, pedidoId) {
         if (!response.ok) {
             throw new Error(data.erro)
         }
-        window.location.href = `/pedidos?msg=${data.msg}`
+        window.location.href = `/pedidos?msg=${encodeURIComponent(data.msg)}`
     } catch (error) {
-        window.location.href = `/pedidos/editar/${pedidoId}?error=${error}`
+        window.location.href = `${window.location.pathname}?error=${encodeURIComponent(error.message || error)}`
     }
 }
 
-function voltar(){
-    let tela = sessionStorage.getItem('tela')
-    if(tela == 'pedidos'){
-        window.location.href = `/pedidos`
-    }else if(tela == 'pedido_cliente'){
-        let cliente_id = sessionStorage.getItem('clienteId')
-        window.location.href = `/pedidos/PedidosCliente/${cliente_id}`
-    }
-}
+document.getElementById('back').addEventListener('click', function () {
+    window.location.href = document.getElementById('formaddpedido').dataset.returnUrl
+})
 
 setTimeout(() => {
     const msg = document.getElementById('msg')

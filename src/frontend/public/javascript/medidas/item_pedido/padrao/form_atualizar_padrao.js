@@ -1,15 +1,17 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formAddMedidaPadraoItemPedido')
+    const itemId = form.dataset.itemId
+    const vinculo_id = +form.dataset.vinculoId
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         const url = window.location.pathname
         const parametros = url.split('/')
-        const medida_id = parametros[3]
+        const medida_id = +parametros[3]
         e.preventDefault()
         let dados = {
-            item_pedido_medida_id:document.getElementById('vinculo_id').value,
+            item_pedido_medida_id:vinculo_id,
             medida_id:medida_id,
-            quantidade:document.getElementById('quantidade').value,
+            quantidade:+document.getElementById('quantidade').value,
             tipo_medida:"padrao",
             medidas:[{
                 sexo:document.getElementById('sexo').value,
@@ -17,13 +19,12 @@ document.addEventListener('DOMContentLoaded',()=>{
                 ajuste:document.getElementById('ajuste').value
             }]
         }
-        atualizar_medidas(dados)
+        atualizar_medidas(dados,itemId)
     })
 })
 
-async function atualizar_medidas(dados){
+async function atualizar_medidas(dados,itemId){
     try {
-        const item_id = sessionStorage.getItem("item_id")
         if(dados.quantidade<0){
             throw new Error('Quantidade Inválido ou Superior a Disponivel!')
         }
@@ -44,7 +45,7 @@ async function atualizar_medidas(dados){
             throw new Error(data.erro)
         }
 
-        window.location.href = `/medidas/itens-pedidos/${item_id}/padrao?msg=${data.msg}`
+        window.location.href = `/medidas/itens-pedidos/${itemId}/padrao?msg=${data.msg}`
     } catch (error) {
         window.location.href = `/medidas/itens-pedidos/${dados.medidas_id}/atualizar/padrao?error=${error}`
     }

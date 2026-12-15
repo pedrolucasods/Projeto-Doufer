@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 })
 form.addEventListener('submit', async function (e) {
     e.preventDefault()
-    const funcionarioId = +sessionStorage.getItem('funcionarioId')
-    let medidaId = +sessionStorage.getItem('medida_id_sob_feminina')
+    const funcionarioId = Number(form.dataset.funcionarioId)
+    const medidaId = Number(form.dataset.medidaId)
     console.log(medidaId)
     // montando o body
     let busto = document.getElementById('inputBusto').value
@@ -45,7 +45,7 @@ form.addEventListener('submit', async function (e) {
     if (medidasVazias) {
         const idMedida = medidaId || document.getElementById('medidaId').value
         const mensagem = encodeURIComponent('Campos estão vazios!')
-        window.location.href = `/medidas/funcionarios/${idMedida}/sob/feminina?error=${mensagem}`
+        window.location.href = `/medidas/funcionarios/${funcionarioId}/${idMedida}/sob/feminina?error=${mensagem}`
     } else {
         Medidas.medida_id = medidaId
         Medidas.funcionario_id = funcionarioId
@@ -73,7 +73,7 @@ async function atualizarMedida(dados,funcionarioId){
         }
         window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/medidas/funcionarios/${dados.medidas[0].medida_id}/sob/feminina?error=${error}`
+        window.location.href = `/medidas/funcionarios/${funcionarioId}/${dados.medidas[0].medida_id}/sob/feminina?error=${error}`
     }
 }
 
@@ -91,7 +91,7 @@ function mascaras(){
 }
 
 function voltar(){
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
+    const funcionarioId = form.dataset.funcionarioId
     window.location.href = `/medidas/funcionarios/listar/${funcionarioId}`   
 }
 

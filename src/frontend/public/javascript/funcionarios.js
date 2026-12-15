@@ -1,12 +1,15 @@
-function voltar(){
-    const cliente_id = sessionStorage.getItem('clienteId')
-    window.location.href = `/clientes/detalhes/${cliente_id}`
-}
+const btnback = document.getElementById("back")
+const clienteId = btnback?.dataset.clienteId
+btnback?.addEventListener("click",()=>{
+    window.location.href = `/clientes/detalhes/${clienteId}`
+})
 
-function verMedidas(funcionario_id){
-    const funcionarioId = sessionStorage.setItem('funcionarioId',funcionario_id)
-    window.location.href = `/medidas/funcionarios/listar/${funcionario_id}`
-}
+const btnmedidas = document.getElementById("btn-medidas")
+const funcionarioId = btnmedidas?.dataset.funcionarioId
+btnmedidas?.addEventListener("click",()=>{
+    window.location.href = `/medidas/funcionarios/listar/${funcionarioId}`
+})
+
 
 function aplicarFiltroFuncionarios() {
     const input = document.getElementById('search-funcionario')
@@ -32,19 +35,21 @@ function aplicarFiltroFuncionarios() {
     emptyState.style.display = encontrados > 0 ? 'none' : 'flex'
 }
 
-function cadastrarFuncionario(){
-    window.location.href = `/funcionarios/cadastro`
-}
+const btnAddFuncionario = document.getElementById("btnAddFuncionario")
+btnAddFuncionario.addEventListener("click",()=>{
+    console.log("ola")
+    window.location.href = `/funcionarios/empresa/${clienteId}/cadastro`
+})
 
-function editarFuncionario(id){
-    const funcionario_id = sessionStorage.setItem("funcionarioId",id)
-    window.location.href = `/funcionarios/atualizar/${id}`
-}
+
+const btneditar = document.getElementById("btn-editar")
+btneditar.addEventListener("click",()=>{
+    window.location.href = `/funcionarios/atualizar/${clienteId}`
+})
 
 function abrirModalExcluir(id = null, nome = ''){
     const modalElement = document.getElementById('modalExcluirFuncionario')
     const nomeElement = document.getElementById('modal-nome-funcionario')
-    const funcionario_id = sessionStorage.setItem("funcionarioId",id)
 
     if (nomeElement && nome) {
         nomeElement.textContent = nome
@@ -58,20 +63,16 @@ function abrirModalExcluir(id = null, nome = ''){
 
 async function confirmarExclusao(){
     try {
-        const funcionario_id = sessionStorage.getItem("funcionarioId")
-        const cliente_id = sessionStorage.getItem("clienteId")
-        const response = await fetch(`/funcionarios/${funcionario_id}`, {
+        const response = await fetch(`/funcionarios/${funcionarioId}`, {
             method: 'DELETE'
         })
         const data = await response.json()
         if (!response.ok) {
             throw new Error(data.erro)
         }
-        sessionStorage.removeItem('funcionarioId')
-        window.location.href = `/funcionarios/empresa/${cliente_id}?msg=${data.msg}`
+        window.location.href = `/funcionarios/empresa/${clienteId}?msg=${data.msg}`
     } catch (error) {
-        const cliente_id = sessionStorage.getItem("clienteId")
-        window.location.href = `/funcionarios/empresa/${cliente_id}?error=${error.msg}`
+        window.location.href = `/funcionarios/empresa/${clienteId}?error=${error.msg}`
     }
 }
 

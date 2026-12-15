@@ -1,36 +1,33 @@
+const medidasContainer = document.getElementById('container-medidas')
+const funcionarioId = medidasContainer.dataset.funcionarioId
+
 function voltar(empresa_id){
     window.location.href = `/funcionarios/empresa/${empresa_id}`
-}7
+}
 
 function cadastrarMedidasPadrao(id){
-    let funcionario_id = sessionStorage.setItem('funcionarioId',id)
-    window.location.href = `/medidas/funcionarios/padrao`
+    window.location.href = `/medidas/funcionarios/${id}/cadastro/padrao`
 }
 
 function cadastrarMedidasSobMedidaMasculina(id){
-    let funcionarioId = sessionStorage.setItem('funcionarioId',id)
-    window.location.href = `/medidas/funcionarios/sob/masculina`
+    window.location.href = `/medidas/funcionarios/${id}/cadastro/sob/masculina`
 }
 
 function cadastrarMedidasSobMedidaFeminina(id){
-    let funcionarioId = sessionStorage.setItem('funcionarioId',id)
-    window.location.href = `/medidas/funcionarios/sob/feminina`
+    window.location.href = `/medidas/funcionarios/${id}/cadastro/sob/feminina`
 }
 
 function atualizarMedidasPadrao(medidaId){
-    let medida_id = sessionStorage.setItem('medida_id_padrao',medidaId)
-    window.location.href = `/medidas/funcionarios/${medidaId}/padrao`
+    window.location.href = `/medidas/funcionarios/${funcionarioId}/${medidaId}/padrao`
 }
 
 function atualizarMedidasSobMedidaFeminina(id){
-    let medida_id = sessionStorage.setItem('medida_id_sob_feminina',id)
-    window.location.href = `/medidas/funcionarios/${id}/sob/feminina`
+    window.location.href = `/medidas/funcionarios/${funcionarioId}/${id}/sob/feminina`
 }
 
 
 function atualizarMedidasSobMedidaMasculina(id){
-    let medida_id = sessionStorage.setItem('medida_id_sob_masculina',id)
-    window.location.href = `/medidas/funcionarios/${id}/sob/masculina`
+    window.location.href = `/medidas/funcionarios/${funcionarioId}/${id}/sob/masculina`
 }
 
 async function deletarMedidaSobMedidaFeminina(medida_id,funcionario_id){

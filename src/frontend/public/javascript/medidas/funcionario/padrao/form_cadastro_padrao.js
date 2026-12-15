@@ -3,7 +3,7 @@
 
     if (!form) return
 
-    const funcionarioId = +sessionStorage.getItem('funcionarioId')
+    const funcionarioId = Number(form.dataset.funcionarioId)
 
     form.addEventListener('submit', (e) => {
         e.preventDefault()
@@ -46,12 +46,12 @@ async function adicionarMedida(dados, funcionarioId) {
         window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${encodeURIComponent(data.msg)}`
     } catch (error) {
         const mensagem = error?.message || error
-        window.location.href = `/medidas/funcionarios/padrao?error=${encodeURIComponent(mensagem)}`
+        window.location.href = `/medidas/funcionarios/${funcionarioId}/cadastro/padrao?error=${encodeURIComponent(mensagem)}`
     }
 }
 
 function voltar() {
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
+    const funcionarioId = document.getElementById('formAddMedidaPadrao').dataset.funcionarioId
     window.location.href = `/medidas/funcionarios/listar/${funcionarioId}`
 }
 

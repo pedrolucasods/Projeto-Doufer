@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formUpMedidaPadrao')
-    const funcionarioId = +sessionStorage.getItem('funcionarioId')
-    const medidaId = +sessionStorage.getItem('medida_id_padrao')
+    const funcionarioId = Number(form.dataset.funcionarioId)
+    const medidaId = Number(form.dataset.medidaId)
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         let dados = {
@@ -39,13 +39,18 @@ async function atualizarMedida(dados,funcionarioId,medida_id){
         }
         window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/medidas/funcionarios/${medida_id}/padrao?error=${error}`
+        window.location.href = `/medidas/funcionarios/${funcionarioId}/${medida_id}/padrao?error=${error}`
     }
 }
 
 async function deletarMedida(medidaId, funcionarioId) {
     try {
-        const dados = {tipo:"padrao",medida_id:medidaId}
+        const dados = {
+            tipo_medida:"padrao",
+            medida_id:medidaId,
+            funcionario_id:funcionarioId,
+            medidas:[{sexo:document.getElementById('sexo').value}]
+        }
         const response = await fetch(`/medidas/funcionarios`,{
             method:"DELETE",
             headers:{
@@ -65,7 +70,7 @@ async function deletarMedida(medidaId, funcionarioId) {
 }
 
 function voltar(){
-    const funcionarioId = sessionStorage.getItem('funcionarioId')
+    const funcionarioId = document.getElementById('formUpMedidaPadrao').dataset.funcionarioId
     window.location.href = `/medidas/funcionarios/listar/${funcionarioId}`   
 }
 

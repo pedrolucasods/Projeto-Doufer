@@ -2,10 +2,12 @@ function voltar(){
     window.location.href = '/pedidos'
 }
 
-function detalhes_item(id){
-    sessionStorage.setItem("item_id",id)
-    window.location.href=`/itens-pedidos/detalhes/${id}`
-}
+document.querySelectorAll("[data-item-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+        window.location.href = `/itens-pedidos/detalhes/${button.dataset.itemId}`
+    })
+})
+
 
 setTimeout(() =>{
     const msg = document.getElementById('msg')

@@ -1,4 +1,4 @@
-<a onclick="voltar()"><button id="back"><i class="fas fa-home"></i></button></a>
+<a><button id="back" data-cliente-Id="{{dados.cliente.id}}"><i class="fas fa-home"></i></button></a>
 
 <div id="fundo">
     <div class="page-header">
@@ -37,7 +37,7 @@
                 </div>
 
                 <p><strong>Cliente:</strong>
-                    {{nome}}
+                    {{../dados.cliente.nome}}
                 </p>
 
                 <p><strong>Data:</strong> {{data}}</p>
