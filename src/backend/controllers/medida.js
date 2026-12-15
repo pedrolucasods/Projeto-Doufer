@@ -18,6 +18,7 @@ class Medida{
             return res.render('./medidas/cliente/sob_medida_feminina/form_cadastro_sob_medida_feminina',{
                 stylesheet:'./medidas/cliente/sob_medida_feminina/form_cadastro_sob_medida_feminina.css',
                 script:'./medidas/cliente/sob_medida_feminina/form_cadastro_sob_medida_feminina.js',
+                clienteId:req.params.clienteId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -31,6 +32,7 @@ class Medida{
             return res.render('./medidas/cliente/sob_medida_masculina/form_cadastro_sob_medida_masculina',{
                 stylesheet:'./medidas/cliente/sob_medida_masculina/form_cadastro_sob_medida_masculina.css',
                 script:'./medidas/cliente/sob_medida_masculina/form_cadastro_sob_medida_masculina.js',
+                clienteId:req.params.clienteId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -44,6 +46,7 @@ class Medida{
             return res.render('./medidas/cliente/padrao/form_cadastro_padrao',{
                 stylesheet:'./medidas/cliente/padrao/form_cadastro_padrao.css',
                 script:'./medidas/cliente/padrao/form_cadastro_padrao.js',
+                clienteId:req.params.clienteId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -54,12 +57,14 @@ class Medida{
 
     async formulario_atualizar_medidas_cliente_padrao(req,res){
         try {
-            const dados = {tipo_medida:"padrao",medida_id:req.params.id}
+            const dados = {tipo_medida:"padrao",medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/cliente/padrao/form_atualizar_padrao.css',
                 script:'./medidas/cliente/padrao/form_atualizar_padrao.js',
                 medidas,
+                clienteId:req.params.clienteId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -70,12 +75,14 @@ class Medida{
 
     async formulario_atualizar_medidas_cliente_sob_medida_feminina(req,res){
         try {
-            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.id}
+            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina',{
                 stylesheet:'./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina.css',
                 script:'./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina.js',
                 medidas,
+                clienteId:req.params.clienteId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -86,12 +93,14 @@ class Medida{
 
     async formulario_atualizar_medidas_cliente_sob_medida_masculina(req,res){
         try {
-            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.id}
+            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
                 stylesheet:'./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
                 script:'./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
                 medidas,
+                clienteId:req.params.clienteId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -416,6 +425,7 @@ class Medida{
             return res.render('./medidas/funcionario/padrao/form_cadastro_padrao',{
                 stylesheet:'./medidas/funcionario/padrao/form_cadastro_padrao.css',
                 script:'./medidas/funcionario/padrao/form_cadastro_padrao.js',
+                funcionarioId:req.params.funcionarioId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -429,6 +439,7 @@ class Medida{
             return res.render('./medidas/funcionario/sob_medida_masculina/form_cadastro_sob_medida_masculina',{
                 stylesheet:'./medidas/funcionario/sob_medida_masculina/form_cadastro_sob_medida_masculina.css',
                 script:'./medidas/funcionario/sob_medida_masculina/form_cadastro_sob_medida_masculina.js',
+                funcionarioId:req.params.funcionarioId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -442,6 +453,7 @@ class Medida{
             return res.render('./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina',{
                 stylesheet:'./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina.css',
                 script:'./medidas/funcionario/sob_medida_feminina/form_cadastro_sob_medida_feminina.js',
+                funcionarioId:req.params.funcionarioId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -452,12 +464,14 @@ class Medida{
 
     async formulario_atualizar_medidas_funcionario_padrao(req,res){
         try {
-            const dados = {tipo_medida:"padrao",medida_id:req.params.id}
+            const dados = {tipo_medida:"padrao",medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/funcionario/padrao/form_atualizar_padrao.css',
                 script:'./medidas/funcionario/padrao/form_atualizar_padrao.js',
                 medidas,
+                funcionarioId:req.params.funcionarioId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg:req.query.msg || null
             })
@@ -468,12 +482,14 @@ class Medida{
 
     async formulario_atualizar_medidas_funcionario_sob_medida_feminina(req,res){
         try {
-            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.id}
+            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina',{
                 stylesheet:'./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina.css',
                 script:'./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina.js',
                 medidas,
+                funcionarioId:req.params.funcionarioId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -484,12 +500,14 @@ class Medida{
 
     async formulario_atualizar_medidas_funcionario_sob_medida_masculina(req,res){
         try {
-            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.id}
+            const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.medidaId}
             const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
                 stylesheet:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
                 script:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
                 medidas,
+                funcionarioId:req.params.funcionarioId,
+                medidaId:req.params.medidaId,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })

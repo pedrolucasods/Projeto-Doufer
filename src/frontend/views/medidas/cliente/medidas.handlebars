@@ -32,7 +32,7 @@
     </header>
 
     <!-- Cards Container -->
-    <div id="container-medidas">
+    <div id="container-medidas" data-cliente-id="{{id}}">
 
         <!-- CARD 1: SOB MEDIDA (FEMININA OU MASCULINA) -->
         <section class="card-medida">
@@ -213,7 +213,7 @@
                 </div>
                 <div class="card-footer-actions" id="actions-feminina" style="{{#if medida_sob_medida_feminina.0.id}}display:flex;{{else if medida_sob_medida_masculina.0.id}}display:none;{{else}}display:flex;{{/if}} gap:0.5rem; flex-wrap: wrap;">
                     {{#if medida_sob_medida_feminina.0.id}}
-                        <button class="btn btn-outline-danger" onclick="abrirModalSobMedidaFeminina({{id}})">
+                        <button class="btn btn-outline-danger" onclick="abrirModalSobMedidaFeminina()">
                             <i class="far fa-trash-alt"></i> Limpar Feminina
                         </button>
                         <button class="btn btn-primary" onclick="atualizarMedidasSobMedidaFeminina({{medida_sob_medida_feminina.0.id}})">
@@ -228,7 +228,7 @@
                 </div>
                 <div class="card-footer-actions" id="actions-masculina" style="{{#if medida_sob_medida_feminina.0.id}}display:none;{{else if medida_sob_medida_masculina.0.id}}display:flex;{{else}}display:none;{{/if}} gap:0.5rem; flex-wrap: wrap;">
                     {{#if medida_sob_medida_masculina.0.id}}
-                        <button class="btn btn-outline-danger" onclick="abrirModalSobMedidaMasculina({{id}})">
+                        <button class="btn btn-outline-danger" onclick="abrirModalSobMedidaMasculina()">
                             <i class="far fa-trash-alt"></i> Limpar Masculina
                         </button>
                         <button class="btn btn-primary" onclick="atualizarMedidasSobMedidaMasculina({{medida_sob_medida_masculina.0.id}})">

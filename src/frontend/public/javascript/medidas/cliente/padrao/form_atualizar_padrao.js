@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('formUpMedidaPadrao')
-    const clienteId = +sessionStorage.getItem('clienteId')
-    const medidaId = +sessionStorage.getItem('medida_id_padrao')
+    const clienteId = Number(form.dataset.clienteId)
+    const medidaId = Number(form.dataset.medidaId)
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         let dados = {
@@ -39,13 +39,18 @@ async function atualizarMedida(dados,clienteId,medida_id){
         }
         window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/medidas/clientes/${medida_id}/padrao?error=${error}`
+        window.location.href = `/medidas/clientes/${clienteId}/${medida_id}/padrao?error=${error}`
     }
 }
 
 async function deletarMedida(medidaId, clienteId) {
     try {
-        const dados = {tipo:"padrao",medida_id:medidaId}
+        const dados = {
+            tipo_medida:"padrao",
+            medida_id:medidaId,
+            cliente_id:clienteId,
+            medidas:[{sexo:document.getElementById('sexo').value}]
+        }
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
             headers:{
@@ -65,7 +70,7 @@ async function deletarMedida(medidaId, clienteId) {
 }
 
 function voltar(){
-    const clienteId = sessionStorage.getItem('clienteId')
+    const clienteId = document.getElementById('formUpMedidaPadrao').dataset.clienteId
     window.location.href = `/medidas/clientes/listar/${clienteId}`   
 }
 

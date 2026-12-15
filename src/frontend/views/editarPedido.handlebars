@@ -10,21 +10,21 @@
         <p class="fw-bold mb-0">{{error}}</p>
     </div>
 {{/if}}
-<button id="back" type="button" onclick="voltar()"><i class="fas fa-home"></i></button>
+<button id="back" type="button"><i class="fas fa-home"></i></button>
 
 <div class="page-shell">
     <div class="form-card">
         <div class="card-body">
             <h1 class="form-title">Editar Pedido</h1>
             <p class="form-subtitle">Atualize os dados do pedido sem alterar os campos que o fluxo de edição depende.</p>
-            <form id="formaddpedido">
+            <form id="formaddpedido" data-pedido-id="{{dados.pedido_id}}" data-return-url="{{returnUrl}}">
                 <label class="form-label" for="selectcliente">Cliente:</label>
                 <select class="form-select" id="selectcliente" name="cliente">
-                        <option value="{{pedido_id_cliente}}">{{nome}}</option>
+                        <option value="{{dados.cliente_id}}">{{dados.nome_cliente}}</option>
                 </select>
                 <br><br>
                 <label class="form-label" for="data_pedido">Data pedido</label>
-                <input class="form-control" type="date" required value="{{pedido_data}}">
+                <input class="form-control" type="date" required value="{{dados.pedido_data}}">
                 <br><br>
                 <hr>
                 <h3 class="form-title" style="font-size: 1.2rem;">Itens do Pedido</h3>
@@ -72,7 +72,7 @@
                     <div id="itens">
                     </div>
 
-                    <input type="hidden" id="itensAntigo" value="{{ItensPedido}}">
+                    <input type="hidden" id="itensAntigo" value="{{json dados.itens}}">
                     
                 </div>
                 

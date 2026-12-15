@@ -3,9 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const form = document.getElementById('form')
     form.addEventListener('submit', (e)=>{
         e.preventDefault()
-        const url = window.location.pathname
-        const partes = url.split('/')
-        const funcionarioId = +sessionStorage.getItem('funcionarioId')
+        const funcionarioId = Number(form.dataset.funcionarioId)
         const dados = {
             tipo_medida:"sob_medida",
             medidas:[
@@ -59,12 +57,12 @@ async function adicionarMedida(medidas,funcionarioId){
         window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${data.msg}`
     } catch (error) {
         console.log(error)
-        window.location.href = `/medidas/funcionarios?error=${error}`
+        window.location.href = `/medidas/funcionarios/${funcionarioId}/cadastro/sob/masculina?error=${error}`
     }
 }
 
 function voltar(){
-    funcionario_id = sessionStorage.getItem('funcionarioId')
+    const funcionario_id = document.getElementById('form').dataset.funcionarioId
     window.location.href = `/medidas/funcionarios/listar/${funcionario_id}`
 }
 

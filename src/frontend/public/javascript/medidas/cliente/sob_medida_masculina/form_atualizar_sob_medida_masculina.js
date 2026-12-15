@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 form.addEventListener('submit', async function (e) {
     e.preventDefault()
     // pegando o id do cliente
-    const clienteId = +sessionStorage.getItem('clienteId')
-    let medidaId = +sessionStorage.getItem('medida_id_sob_masculina')
+    const clienteId = Number(form.dataset.clienteId)
+    const medidaId = Number(form.dataset.medidaId)
     console.log(medidaId)
 
     let Medidas = {
@@ -44,7 +44,12 @@ form.addEventListener('submit', async function (e) {
 
 async function deletarMedidaSobMedida(medidaId, clienteId) {
     try {
-        const dados = {tipo:"sob_medida",medida_id:medidaId,cliente_id:clienteId}
+        const dados = {
+            tipo_medida:"sob_medida",
+            medida_id:medidaId,
+            cliente_id:clienteId,
+            medidas:[{sexo:"masculino"}]
+        }
         const response = await fetch(`/medidas/clientes`,{
             method:"DELETE",
             headers:{
@@ -78,7 +83,7 @@ async function atualizarMedida(dados,clienteId){
         }
         window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
     } catch (error) {
-        window.location.href = `/medidas/clientes/${dados.medidas[0].medida_id}/sob/masculina?error=${error}`
+        window.location.href = `/medidas/clientes/${clienteId}/${dados.medidas[0].medida_id}/sob/masculina?error=${error}`
     }
 }
 
@@ -96,7 +101,7 @@ function mascaras(){
 }
 
 function voltar(){
-    const clienteId = sessionStorage.getItem('clienteId')
+    const clienteId = form.dataset.clienteId
     window.location.href = `/medidas/clientes/listar/${clienteId}`   
 }
 

@@ -1,22 +1,21 @@
 document.addEventListener("DOMContentLoaded",async function(){
     mascara()
     const form = document.getElementById("form-cadastro")
+    const funcionarioId = form.dataset.funcionarioId
+    const clienteId = form.dataset.clienteId
     form.addEventListener("submit",(e)=>{
         e.preventDefault()
-        const funcionario_id = sessionStorage.getItem("funcionarioId")
         const dados = {
-            funcionario_id:funcionario_id,
+            funcionario_id:funcionarioId,
             nome:document.getElementById("nome").value,
             telefone:document.getElementById("telefone").value
         }
-        atualizarFuncionario(dados)
+        atualizarFuncionario(dados,clienteId)
     })
-    
 })
 
-async function atualizarFuncionario(dados){
+async function atualizarFuncionario(dados,cliente_id){
     try {
-        const cliente_id = sessionStorage.getItem("clienteId")
         const response = await fetch(`/funcionarios`,{
             method: 'PUT',
             headers:{
@@ -35,7 +34,7 @@ async function atualizarFuncionario(dados){
 }
 
 function voltar(){
-    const cliente_id = sessionStorage.getItem("clienteId")
+    const cliente_id = document.getElementById("form-cadastro").dataset.clienteId
     window.location.href = `/funcionarios/empresa/${cliente_id}`
 }
 
