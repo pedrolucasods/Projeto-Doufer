@@ -1,16 +1,18 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../database')
-
-const modelCliente = require('../models/cliente')
 
 class ClienteService{
+    constructor(clienteModel,sequelize){
+        this.clienteModel = clienteModel
+        this.sequelize = sequelize
+    }
+
     async listar_todos(){
-        const cliente = await modelCliente.findAll()
+        const cliente = await this.clienteModel.findAll()
         return cliente
     }
 
     async listarClientesPorTipo(tipo){
-        const clientes = await modelCliente.findAll({where:{'tipo_cliente':tipo}})
+        const clientes = await this.clienteModel.findAll({where:{'tipo_cliente':tipo}})
         return clientes
     }
 
@@ -18,9 +20,9 @@ class ClienteService{
         let cliente = ''
         const parametroString = toString(parametro)
         if(parametroString.includes('.') && parametroString.includes('-')){
-            cliente = await modelCliente.findOne({where:{'cpf':parametroString}})     
+            cliente = await this.clienteModel.findOne({where:{'cpf':parametroString}})     
         }else{
-            cliente = await modelCliente.findOne({where:{'id':parametro}})
+            cliente = await this.clienteModel.findOne({where:{'id':parametro}})
             if(!cliente){
                 throw new Error('Erro, cliente não encontrado!')
             }
@@ -38,7 +40,7 @@ class ClienteService{
         }
 
         if(Dados.nome_empresa && Dados.tipo_cliente == 'empresa'){
-            const mesma_empresa = await modelCliente.findOne({
+            const mesma_empresa = await this.clienteModel.findOne({
                 where:{
                     nome_empresa:Dados.nome_empresa,
                     tipo_cliente:"empresa"
@@ -48,7 +50,7 @@ class ClienteService{
                 throw new Error("Empresa Já Cadastrada Com O Mesmo Nome!")
             }
         }
-        return  modelCliente.create({
+        return  this.clienteModel.create({
                     nome:Dados.nome,
                     telefone: Dados.telefone,
                     cpf: Dados.cpf,
@@ -95,7 +97,7 @@ class ClienteService{
     }
 
     async detalhes(id){
-        const cliente = await sequelize.query(`
+        const cliente = await this.sequelize.query(`
             SELECT
                 c.id,
                 c.nome,
@@ -120,4 +122,4 @@ class ClienteService{
     }
 }
 
-module.exports = new ClienteService()
+module.exports = ClienteService

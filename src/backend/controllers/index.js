@@ -1,5 +1,9 @@
+const {
+    clienteController
+} = require("../config/container/index.js")
+
 module.exports = {
-    clientes: require('./cliente'),
+    clientes: clienteController,
     funcionarios: require('./funcionario'),
     home: require('./home'),
     pedido: require('./pedido'),
