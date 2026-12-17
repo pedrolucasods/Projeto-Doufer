@@ -1,17 +1,15 @@
-const modelPedido = require('../models/pedidos')
-const modelItensPedido = require('../models/itensPedidos')
-const modelCliente = require('../models/cliente')
-const PedidoService = require('../services/pedido')
-const ClienteService = require('../services/cliente')
-const { cadastroPedidoSchema, formCadastroTipoClienteSchema } = require('../validators')
-
-
-class Pedido{
+class PedidoController{
+    constructor(pedidoService,clienteService,cadastroPedidoSchema,formCadastroTipoClienteSchema){
+        this.pedidoService = pedidoService
+        this.clienteService = clienteService
+        this.cadastroPedidoSchema = cadastroPedidoSchema
+        this.formCadastroTipoClienteSchema = formCadastroTipoClienteSchema
+    }
     // listar Pedidos
     async pedidos(req,res){
         try {
             // Carrega pedidos mais recentes primeiro
-            const pedidosFormatados = await PedidoService.listarTodos()
+            const pedidosFormatados = await this.pedidoService.listarTodos()
             return res.render('pedido', {
                 stylesheet: 'stylepedido.css',
                 script: 'scriptpedido.js',
@@ -30,7 +28,7 @@ class Pedido{
     async formCadastrarPedido(req,res){
         try {
             let tipoCliente = req.query.tipo
-            const validar_dados = formCadastroTipoClienteSchema.safeParse(tipoCliente)
+            const validar_dados = this.formCadastroTipoClienteSchema.safeParse(tipoCliente)
             if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(
@@ -38,7 +36,7 @@ class Pedido{
                     )
                 })
             }
-            let clientes = await ClienteService.listarClientesPorTipo(tipoCliente)
+            let clientes = await this.clienteService.listarClientesPorTipo(tipoCliente)
             return res.render('addpedido',{
                 stylesheet:'styleaddpedido.css', 
                 script:'addpedido.js', 
@@ -57,7 +55,7 @@ class Pedido{
     async cadastrarPedido(req,res){
         try {
             const pedidoBody = req.body
-            const validar_dados = cadastroPedidoSchema.safeParse(pedidoBody)
+            const validar_dados = this.cadastroPedidoSchema.safeParse(pedidoBody)
             if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(
@@ -65,7 +63,7 @@ class Pedido{
                     )
                 })
             }
-            let pedido = await PedidoService.cadastrar(req.body)
+            let pedido = await this.pedidoService.cadastrar(req.body)
                 return res.json({
                 "msg":"Pedido Adicionado!"
             }) 
@@ -77,7 +75,7 @@ class Pedido{
     //formulario editar pedido
     async formEditarPedido(req,res){
         try {
-            const dados = await PedidoService.editar_pedido_dados(req.params.id)
+            const dados = await this.pedidoService.editar_pedido_dados(req.params.id)
             const returnUrl = req.params.clienteId
                 ? `/pedidos/PedidosCliente/${req.params.clienteId}`
                 : '/pedidos'
@@ -100,7 +98,7 @@ class Pedido{
     async editarPedido(req,res){
         try {
             if (req.body) {
-                let pedido = await PedidoService.editarPedido(req.body,req.params.id)
+                let pedido = await this.pedidoService.editarPedido(req.body,req.params.id)
                 return res.json({
                     'msg':'Pedido editado!'
                 })
@@ -113,7 +111,7 @@ class Pedido{
     async deletarPedido(req,res){
         try {
             const PedidoId = req.params.id
-            await PedidoService.deletar(PedidoId)
+            await this.pedidoService.deletar(PedidoId)
             return res.json({
                 "msg":"Pedido Deletado!"
             }) 
@@ -125,7 +123,7 @@ class Pedido{
 
     async pedidosCliente(req,res){
         try {
-            const pedidos = await PedidoService.pedidosCliente(req.params.id)
+            const pedidos = await this.pedidoService.pedidosCliente(req.params.id)
             return res.render('pedidos-cliente',{
                 script:'pedidos-cliente.js',
                 stylesheet:'pedidos-cliente.css',
@@ -138,7 +136,7 @@ class Pedido{
 
     async detalhesPedido(req,res){
         try {
-            const dados = await PedidoService.detalhes(req.params.id)
+            const dados = await this.pedidoService.detalhes(req.params.id)
             
             return res.render('detalhes-pedido', {
                     script:'detalhes-pedido.js',
@@ -151,4 +149,4 @@ class Pedido{
     }
 }
 
-module.exports = new Pedido()
+module.exports = PedidoController

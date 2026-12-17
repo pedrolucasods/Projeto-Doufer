@@ -1,16 +1,15 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../database')
 
-const modelCliente = require('../models/cliente')
-const modelPedido = require('../models/pedidos')
-const modelItensPedido = require('../models/itensPedidos')
-const ClienteService = require('./cliente')
-const ItemPedidoService = require('./itenspedido')
-class Pedido{
-
+class PedidoService{
+    constructor(modelPedido,clienteService,itemPedidoService,sequelize){
+        this.modelPedido = modelPedido
+        this.clienteService = clienteService
+        this.itemPedidoService = itemPedidoService
+        this.sequelize = sequelize
+    }
     // listar e formatar
     async listarTodos(){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
             SELECT
                 json_group_array(
                     json_object(
@@ -56,7 +55,7 @@ class Pedido{
     }
 
     async buscar_pedido(id){
-        const pedido = await modelPedido.findOne({where:{id:id}})
+        const pedido = await this.modelPedido.findOne({where:{id:id}})
         return pedido
     }
 
@@ -64,7 +63,7 @@ class Pedido{
     async cadastrar(dados){
             const dataToday = new Date().toISOString().split('T')[0]
 
-            const cliente = await ClienteService.buscarCliente(dados.clienteId)
+            const cliente = await this.clienteService.buscarCliente(dados.clienteId)
             if(!cliente){
                 throw new Error('Cliente não existe!')
             }
@@ -77,8 +76,8 @@ class Pedido{
                 throw new Error("Data inválida!")
             }
 
-            const cadastro = await sequelize.transaction(async(t)=>{
-                let pedido = await modelPedido.create({
+            const cadastro = await this.sequelize.transaction(async(t)=>{
+                let pedido = await this.modelPedido.create({
                     cliente_id:dados.clienteId,
                     data: dados.data,
                     status:'aberto'
@@ -86,7 +85,7 @@ class Pedido{
 
                 for(const items_pedido of dados.itens){
                     items_pedido.id_pedido = pedido.id
-                    const itens = await ItemPedidoService.cadastrar(items_pedido,t)
+                    const itens = await this.itemPedidoService.cadastrar(items_pedido,t)
                 }
 
                 return {pedido:pedido}
@@ -99,7 +98,7 @@ class Pedido{
     }
     
     async editar_pedido_dados(id){
-        const dados = await sequelize.query(`
+        const dados = await this.sequelize.query(`
             SELECT
                 c.nome as nome_cliente,
                 c.nome_empresa,
@@ -142,7 +141,7 @@ class Pedido{
 
 
     async detalhes(id){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
             SELECT
                 c.nome,
                 c.id,
@@ -187,7 +186,7 @@ class Pedido{
     }
 
     async editarPedido(reqbodypedido,reqparamsid){
-        let pedido = await modelPedido.update({
+        let pedido = await this.modelPedido.update({
             cliente_id:reqbodypedido.clienteId,
             data: reqbodypedido.data,
             status:'aberto'
@@ -197,14 +196,14 @@ class Pedido{
         // atualizar itens
         if(Array.isArray(reqbodypedido.itensatuais) && reqbodypedido.itensatuais.length>0){
             for(const items_pedido of reqbodypedido.itensatuais){
-                await ItemPedidoService.editar(items_pedido)
+                await this.itemPedidoService.editar(items_pedido)
             }
         }
 
         // excluir itens
         if(reqbodypedido.ItensExcluir.length>0 && Array.isArray(reqbodypedido.ItensExcluir)){
             for(const items_excluir of reqbodypedido.ItensExcluir){
-                await ItemPedidoService.deletar(items_excluir.id)
+                await this.itemPedidoService.deletar(items_excluir.id)
             }
         }
 
@@ -213,7 +212,7 @@ class Pedido{
         if(Array.isArray(reqbodypedido.novoItem) && reqbodypedido.novoItem.length > 0){
             for(let items_pedido of reqbodypedido.novoItem){
                 items_pedido.id_pedido = reqparamsid
-                await ItemPedidoService.cadastrar(items_pedido)
+                await this.itemPedidoService.cadastrar(items_pedido)
 
             }
         }
@@ -230,7 +229,7 @@ class Pedido{
     }
 
     async pedidosCliente(id){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
             SELECT
                 json_object(
                     'id', cliente_id,
@@ -278,7 +277,7 @@ class Pedido{
     }
 
     async quantidade_pedidos_clientes(id){
-        const quantidade_pedidos = await modelPedido.count({
+        const quantidade_pedidos = await this.modelPedido.count({
             where:{
                 cliente_id:id
             }
@@ -287,4 +286,4 @@ class Pedido{
     }
 }
 
-module.exports = new Pedido()
+module.exports = PedidoService
