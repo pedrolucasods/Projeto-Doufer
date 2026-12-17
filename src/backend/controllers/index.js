@@ -1,7 +1,8 @@
 const {
     clienteController,
     funcionarioController,
-    pedidoController
+    pedidoController,
+    itemPedidoController
 } = require("../config/container")
 
 module.exports = {
@@ -10,5 +11,5 @@ module.exports = {
     home: require('./home'),
     pedido: pedidoController,
     medida: require('./medida'),
-    item_pedido:require('./item_pedido')
+    item_pedido:itemPedidoController
 }
