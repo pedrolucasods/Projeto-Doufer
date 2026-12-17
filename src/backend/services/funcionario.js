@@ -1,15 +1,20 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../database')
 const modelFuncionario = require('../models/funcionarios')
 const ClienteService = require('./cliente')
-class Funcionario{
+class FuncionarioService{
+    constructor(funcionarioModel,clienteService,sequelize){
+        this.funcionarioModel = funcionarioModel
+        this.clienteService = clienteService
+        this.sequelize = sequelize
+    }
+
     async listar(cliente_id){
         const cliente = await ClienteService.buscarCliente(cliente_id)
         if(!cliente || cliente.tipo_cliente != "empresa"){
             throw new Error("Empresa Não Encontrada!")
         }
         // const funcios = await modelFuncionario.findAll({where:{cliente_id:cliente.id}})
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
             SELECT
                 c.id AS cliente_id,
                 c.nome_empresa,
@@ -37,7 +42,7 @@ class Funcionario{
     }
 
     async buscar_funcionario_pelo_id(id){
-        const funcionario = await modelFuncionario.findOne({where:{id:id}})
+        const funcionario = await this.funcionarioModel.findOne({where:{id:id}})
         if(!funcionario){
             throw new Error("Funcionario Não Encontrado!")
         }
@@ -45,7 +50,7 @@ class Funcionario{
     }
 
     async buscar_funcionario_pelo_nome_e_clienteId(nome,cliente_id){
-        const funcionario = await modelFuncionario.findOne({
+        const funcionario = await this.funcionarioModel.findOne({
             where:{
                 cliente_id:cliente_id,
                 nome:nome
@@ -66,7 +71,7 @@ class Funcionario{
         }
 
         dados.telefone = dados.telefone.replace(/\D/g, '')
-        const funcionario = await modelFuncionario.create({
+        const funcionario = await this.funcionarioModel.create({
             cliente_id:dados.cliente_id,
             nome:dados.nome,
             telefone:dados.telefone
@@ -97,7 +102,7 @@ class Funcionario{
     }
 
     async deletar(id){
-        const funcionario = await modelFuncionario.findOne({where:{id:id}})
+        const funcionario = await this.funcionarioModel.findOne({where:{id:id}})
         if(!funcionario){
             throw new Error("Funcionario Não Encontrado!")
         }
@@ -105,4 +110,4 @@ class Funcionario{
     }
 }
 
-module.exports = new Funcionario()
+module.exports = FuncionarioService
