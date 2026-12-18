@@ -1,15 +1,11 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../database')
-
-const medidaPadraoHandler = require('./handlers/MedidaPadraoHandler')
-const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMedida')
-const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
-const ServiceItemPedidoMedidaFuncionario = require('./item_pedido_medida_funcionario')
 class MedidasFuncionario{
-    constructor(){
+    constructor(medidaPadraoHandler,medidaSobMedidaFemininaHandler,medidaSobMedidaMasculinaHandler,itemPedidoMedidaFuncionarioService,sequelize){
         this.medidaPadraoHandler = medidaPadraoHandler
         this.medidaSobMedidaFemininaHandler = medidaSobMedidaFemininaHandler
         this.medidaSobMedidaMasculinaHandler = medidaSobMedidaMasculinaHandler
+        this.itemPedidoMedidaFuncionarioService = itemPedidoMedidaFuncionarioService
+        this.sequelize = sequelize
     }
 
     obterHandler(dados){
@@ -25,7 +21,7 @@ class MedidasFuncionario{
     }
 
     async buscar_medidas_funcionario(id){
-        const medidas = await sequelize.query(`
+        const medidas = await this.sequelize.query(`
             SELECT
                 c.id AS cliente_id,
                 f.id,
@@ -142,7 +138,7 @@ class MedidasFuncionario{
     async deletar(dados){
         try {
             const handler = this.obterHandler(dados)
-            const busca_vinculo = await ServiceItemPedidoMedidaFuncionario.buscarVinculoPorFuncionarioIdEMedidaId(dados)
+            const busca_vinculo = await this.itemPedidoMedidaFuncionarioService.buscarVinculoPorFuncionarioIdEMedidaId(dados)
             if(busca_vinculo){
                 throw new Error("Medida Vinculada a um Item Pedido")
             }
@@ -159,4 +155,4 @@ class MedidasFuncionario{
     }
 }
 
-module.exports = new MedidasFuncionario()
+module.exports = MedidasFuncionario

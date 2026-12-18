@@ -1,15 +1,10 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../database')
-
-const medidaPadraoHandler = require('./handlers/MedidaPadraoHandler')
-const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMedida')
-const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
-
-class MedidasCliente {
-    constructor(){
+class MedidasClienteService {
+    constructor(medidaPadraoHandler,medidaSobMedidaFemininaHandler,medidaSobMedidaMasculinaHandler,sequelize){
         this.medidaPadraoHandler = medidaPadraoHandler
         this.medidaSobMedidaFemininaHandler = medidaSobMedidaFemininaHandler
         this.medidaSobMedidaMasculinaHandler = medidaSobMedidaMasculinaHandler
+        this.sequelize = sequelize
     }
 
     obterHandler(dados){
@@ -56,7 +51,7 @@ class MedidasCliente {
     }
 
     async buscar_medidas_cliente(id){
-        const medidas = await sequelize.query(`
+        const medidas = await this.sequelize.query(`
             SELECT
                 c.id,
                 c.nome,
@@ -164,4 +159,4 @@ class MedidasCliente {
 
 }
 
-module.exports = new MedidasCliente()
+module.exports = MedidasClienteService

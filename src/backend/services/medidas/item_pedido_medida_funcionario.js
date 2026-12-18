@@ -1,17 +1,14 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../database')
-const medidaPadraoHandler = require('./handlers/MedidaPadraoHandler')
-const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMedida')
-const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
-const modelItemPedidoMedidaFuncionario = require('../../models/item_pedido_medida_funcionarios')
-const ServiceFuncionario = require('../funcionario')
-const funcionario = require('../funcionario')
+class ItemPedidoMedidaFuncionarioService{
+    constructor(medidaPadraoHandler, medidaSobMedidaFemininaHandler, medidaSobMedidaMasculinaHandler,
+        itemPedidoMedidaFuncionarioModel,funcionarioService,sequelize){
 
-class ItemPedidoMedidaFuncionario{
-    constructor(){
         this.medidaPadraoHandler = medidaPadraoHandler
         this.medidaSobMedidaFemininaHandler = medidaSobMedidaFemininaHandler
         this.medidaSobMedidaMasculinaHandler = medidaSobMedidaMasculinaHandler
+        this.itemPedidoMedidaFuncionarioModel = itemPedidoMedidaFuncionarioModel
+        this.funcionarioService = funcionarioService
+        this.sequelize = sequelize
 
         this.campoPadrao = "medida_padrao_id"
         this.campoSobMedidaFeminina = "medida_sob_medida_feminina_id"
@@ -21,7 +18,7 @@ class ItemPedidoMedidaFuncionario{
     obterHandler(dados){
         if(dados.tipo_medida == "padrao"){
             const query_cadastro = async(dados,medida_id)=>{
-                const cadastro = await modelItemPedidoMedidaFuncionario.create({
+                const cadastro = await this.itemPedidoMedidaFuncionarioModel.create({
                     item_pedido_medida_id:dados.item_pedido_medida_id,
                     funcionario_id:dados.funcionario_id,
                     medida_padrao_id:medida_id
@@ -31,7 +28,7 @@ class ItemPedidoMedidaFuncionario{
 
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "feminino"){
             const query_cadastro = async(dados,medida_id)=>{
-                const cadastro = await modelItemPedidoMedidaFuncionario.create({
+                const cadastro = await this.itemPedidoMedidaFuncionarioModel.create({
                     item_pedido_medida_id:dados.item_pedido_medida_id,
                     funcionario_id:dados.funcionario_id,
                     medida_sob_medida_feminina_id:medida_id
@@ -41,7 +38,7 @@ class ItemPedidoMedidaFuncionario{
 
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
             const query_cadastro = async(dados,medida_id)=>{
-                const cadastro = await modelItemPedidoMedidaFuncionario.create({
+                const cadastro = await this.itemPedidoMedidaFuncionarioModel.create({
                     item_pedido_medida_id:dados.item_pedido_medida_id,
                     funcionario_id:dados.funcionario_id,
                     medida_sob_medida_masculina_id:medida_id
@@ -69,7 +66,7 @@ class ItemPedidoMedidaFuncionario{
 
     async cadastrar(dados){
         const [handler,query_cadastro] = this.obterHandler(dados)
-        const busca_funcionario = await ServiceFuncionario.buscar_funcionario_pelo_id(dados.funcionario_id)
+        const busca_funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
 
         if(!busca_funcionario || busca_funcionario.cliente_id != dados.cliente_id){
             throw new Error("Funcionário Inválido!")
@@ -89,7 +86,7 @@ class ItemPedidoMedidaFuncionario{
     }
 
     async buscarVinculoPorFuncionarioIdEItemId(dados){
-        const vinculo = await sequelize.query(`
+        const vinculo = await this.sequelize.query(`
             SELECT
                 fpm.id AS vinculo_funcionario
             FROM item_pedido_medida_funcionarios fpm
@@ -112,7 +109,7 @@ class ItemPedidoMedidaFuncionario{
 
     async buscarVinculoPorFuncionarioIdEMedidaId(dados){
         const campo = this.obterCampo(dados)
-        const vinculo = await modelItemPedidoMedidaFuncionario.findOne({
+        const vinculo = await this.itemPedidoMedidaFuncionarioModel.findOne({
             where:{
                 funcionario_id:dados.funcionario_id,
                 [campo]:dados.medida_id
@@ -123,4 +120,4 @@ class ItemPedidoMedidaFuncionario{
     }
 }
 
-module.exports = new ItemPedidoMedidaFuncionario()
+module.exports = ItemPedidoMedidaFuncionarioService

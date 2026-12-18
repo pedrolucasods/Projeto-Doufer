@@ -1,25 +1,21 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../database')
-const medidaPadraoHandler = require('./handlers/MedidaPadraoHandler')
-const medidaSobMedidaFemininaHandler = require('./handlers/FemininoHandlerSobMedida')
-const medidaSobMedidaMasculinaHandler = require('./handlers/MasculinoHandlerSobMedida')
 
-const modelItemPedidoMedida = require('../../models/item_pedido_medida')
-const modelMedidaPadrao = require('../../models/medidas_padrao')
-const modelSobMedidaFeminina = require('../../models/medida_sob_medida_feminina')
-const modelSobMedidaMasculina = require('../../models/medida_sob_medida_masculina')
-const serviceItemPedido = require('../itenspedido')
-const servicePedido = require('../pedido')
-const ServiceItemPedidoMedidaFuncionario = require('../medidas/item_pedido_medida_funcionario')
-
-class ItemPedidoMedida{
-    constructor(){
+class ItemPedidoMedidaService{
+    constructor(medidaPadraoHandler, medidaSobMedidaFemininaHandler, medidaSobMedidaMasculinaHandler,
+        itemPedidoMedidaModel,medidaPadraoModel, sobMedidaFemininaModel, sobMedidaMasculinaModel,
+        itemPedidoService,pedidoService,itemPedidoMedidaFuncionarioService, sequelize
+    ){
         this.medidaPadraoHandler = medidaPadraoHandler
         this.medidaSobMedidaFemininaHandler = medidaSobMedidaFemininaHandler
         this.medidaSobMedidaMasculinaHandler = medidaSobMedidaMasculinaHandler
-        this.model_padrao = modelMedidaPadrao
-        this.model_sob_feminina = modelSobMedidaFeminina
-        this.model_sob_masculina = modelSobMedidaMasculina
+        this.itemPedidoMedidaModel = itemPedidoMedidaModel
+        this.model_padrao = medidaPadraoModel
+        this.model_sob_feminina = sobMedidaFemininaModel
+        this.model_sob_masculina = sobMedidaMasculinaModel
+        this.itemPedidoService = itemPedidoService
+        this.pedidoService = pedidoService
+        this.itemPedidoMedidaFuncionarioService = itemPedidoMedidaFuncionarioService
+        this.sequelize = sequelize
     }
 
     obterHandler(dados){
@@ -50,7 +46,7 @@ class ItemPedidoMedida{
     }
 
     async buscar(id){
-        const pedidoMedida = await modelItemPedidoMedida.findOne({
+        const pedidoMedida = await this.itemPedidoMedidaModel.findOne({
             where:{
                 id:id
             }
@@ -59,14 +55,14 @@ class ItemPedidoMedida{
     }
 
     async buscarPorItemPedidoId(item_id){
-        const pedidoMedida = await modelItemPedidoMedida.findOne({where:{item_pedido_id:item_id}})
+        const pedidoMedida = await this.itemPedidoMedidaModel.findOne({where:{item_pedido_id:item_id}})
         return pedidoMedida
     }
 
     async listar_medidas_item_pedido(dados){
         const handler = this.obterHandler(dados)
         const medidas = await handler.buscarMedidaPorItemId(dados.item_id)
-        let resultado = await sequelize.query(`
+        let resultado = await this.sequelize.query(`
             SELECT
                 p.id AS pedido_id,
                 c.nome AS cliente_nome,
@@ -92,7 +88,7 @@ class ItemPedidoMedida{
     }
 
     async dados_formulario_cadastro_medidas_item_pedido(item_id){
-        const dados = await sequelize.query(`
+        const dados = await this.sequelize.query(`
             SELECT
                 COALESCE(c.nome,c.nome_empresa) AS cliente,
                 ip.id_pedido AS pedido_id,
@@ -119,7 +115,7 @@ class ItemPedidoMedida{
         try {
             const handler = this.obterHandler(dados)
             const dadosQuantidade = parseInt(dados.quantidade)
-            const itemPedido = await serviceItemPedido.buscaritem(dados.item_pedido_id)
+            const itemPedido = await this.itemPedidoService.buscaritem(dados.item_pedido_id)
 
             // validação da quantidade
             const total = itemPedido.quantidade
@@ -131,18 +127,18 @@ class ItemPedidoMedida{
 
             const campos_dados = Object.keys(dados)
             if(campos_dados.includes("funcionario_id")){
-                const cadastro = await sequelize.transaction(async(t)=>{
-                    const item_medida = await modelItemPedidoMedida.create({
+                const cadastro = await this.sequelize.transaction(async(t)=>{
+                    const item_medida = await this.itemPedidoMedidaModel.create({
                         item_pedido_id:dados.item_pedido_id,
                         tipo_medida:dados.tipo_medida,
                         quantidade:dadosQuantidade
                     },{transaction:t})
 
-                    const pedido = await servicePedido.buscar_pedido(itemPedido.id_pedido)
+                    const pedido = await this.pedidoService.buscar_pedido(itemPedido.id_pedido)
                     dados.cliente_id = pedido.cliente_id
                     dados.item_pedido_medida_id = item_medida.id
                     dados.transacao = t
-                    const cadastro_medida = await ServiceItemPedidoMedidaFuncionario.cadastrar(dados)
+                    const cadastro_medida = await this.itemPedidoMedidaFuncionarioService.cadastrar(dados)
                     return {medida:item_medida}
                 })
                 return cadastro
@@ -159,8 +155,8 @@ class ItemPedidoMedida{
                 return updateQuantidade
             }else{
                 // cadastro do item pedido medida
-                const cadastro = await sequelize.transaction(async(t)=>{
-                    const item_medida = await modelItemPedidoMedida.create({
+                const cadastro = await this.sequelize.transaction(async(t)=>{
+                    const item_medida = await this.itemPedidoMedidaModel.create({
                         item_pedido_id:dados.item_pedido_id,
                         tipo_medida:dados.tipo_medida,
                         quantidade:dadosQuantidade
@@ -180,7 +176,7 @@ class ItemPedidoMedida{
     }
 
     async dados_formulario_atualizar(medida_id){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
             WITH TotalUsado AS(
                 SELECT
                     item_pedido_id,
@@ -251,7 +247,7 @@ class ItemPedidoMedida{
             if(vinculo_medida.tipo_medida != dados.tipo_medida){
                 throw new Error('Tipo De Medida Inválido!')
             }
-            const itemPedido = await serviceItemPedido.buscaritem(vinculo_medida.item_pedido_id)
+            const itemPedido = await this.itemPedidoService.buscaritem(vinculo_medida.item_pedido_id)
 
             // validação da quantidade
             const total = itemPedido.quantidade
@@ -280,7 +276,7 @@ class ItemPedidoMedida{
                 return updateQuantidade
             }else{
                 // cadastro do item pedido medida
-                const atualizacao = await sequelize.transaction(async(t)=>{
+                const atualizacao = await this.sequelize.transaction(async(t)=>{
                     await vinculo_medida.update({
                         quantidade:dadosQuantidade
                     },{transaction:t})
@@ -300,7 +296,7 @@ class ItemPedidoMedida{
     }
 
     async deletar(id){
-        const vinculo_medida = await modelItemPedidoMedida.findOne({where:{id:id}})
+        const vinculo_medida = await this.itemPedidoMedidaModel.findOne({where:{id:id}})
         if(!vinculo_medida){
             throw new Error('Vinculo Não encontrado!')
         }
@@ -308,7 +304,7 @@ class ItemPedidoMedida{
     }
 
     async editar_quantidade(quantidade, id){
-        const updateQuantidade = await modelItemPedidoMedida.update({
+        const updateQuantidade = await this.itemPedidoMedidaModel.update({
             quantidade:quantidade
             },{
                 where:{id:id}
@@ -323,14 +319,14 @@ class ItemPedidoMedida{
         if(!item){
             return total
         }
-        const totaldb = await modelItemPedidoMedida.sum('quantidade',{where:{item_pedido_id:item_pedido_id}})
+        const totaldb = await this.itemPedidoMedidaModel.sum('quantidade',{where:{item_pedido_id:item_pedido_id}})
         return totaldb
     }
 
     // consulta para procurar mesmo tamanho padrao para o mesmo item
     async buscarPorMedidasDoMesmoItem_ComMesmaMedida(id,medida,tipo){
         const [model,dados,alias] = this.obterModel(tipo,medida)
-        const consulta = await modelItemPedidoMedida.findOne({
+        const consulta = await this.itemPedidoMedidaModel.findOne({
             where:{
                 item_pedido_id:id
             },attibutes:['id','quantidade'],
@@ -345,4 +341,4 @@ class ItemPedidoMedida{
     }
 }
 
-module.exports = new ItemPedidoMedida()
+module.exports = ItemPedidoMedidaService
