@@ -1,10 +1,12 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../database')
-const modelItensPedido = require('../models/itensPedidos')
 
-class ItensPedido{
+class ItensPedidoService{
+    constructor(modelItemPedido,sequelize){
+        this.modelItemPedido = modelItemPedido
+        this.sequelize = sequelize
+    }
     async buscaritem(id){
-        const Item = await modelItensPedido.findOne({
+        const Item = await this.modelItemPedido.findOne({
             where:{
                 id:id
             }
@@ -16,7 +18,7 @@ class ItensPedido{
     }
 
     async cadastrar(dados,transacao){
-        return await modelItensPedido.create({
+        return await this.modelItemPedido.create({
             id_pedido: dados.id_pedido,
             preco: dados.total,
             produto: dados.produto,
@@ -32,7 +34,7 @@ class ItensPedido{
     }
 
     async editar(dados){
-        let item_pedido = await modelItensPedido.findOne({where:{id:dados.id}})
+        let item_pedido = await this.modelItemPedido.findOne({where:{id:dados.id}})
         if(!item_pedido){
             throw new Error('Item do Pedido não encontrado!')
         }
@@ -51,12 +53,12 @@ class ItensPedido{
     }
 
     async deletar(id){
-        await modelItensPedido.destroy({where:{id:id}})
+        await this.modelItemPedido.destroy({where:{id:id}})
     }
 
 
     async detalhes(id){
-        const dados = await sequelize.query(`
+        const dados = await this.sequelize.query(`
             WITH TotalMedidaSobMedidaFeminina AS (
                 SELECT
                     item_pedido_medida_id,
@@ -119,4 +121,4 @@ class ItensPedido{
     }
 }
 
-module.exports = new ItensPedido()
+module.exports = ItensPedidoService

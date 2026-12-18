@@ -1,11 +1,14 @@
-const ClienteService = require('../services/cliente')
-const { cadastroClienteSchema, atualizarClienteSchema } = require('../validators')
-class Cliente{
-
+class ClienteController{
+    
+    constructor(clienteService,cadastroClienteSchema,atualizarClienteSchema){
+        this.clienteService = clienteService
+        this.cadastroClienteSchema = cadastroClienteSchema
+        this.atualizarClienteSchema = atualizarClienteSchema
+    }
     // listar clientes
     async listar(req,res){
         try {
-            const clientes = await ClienteService.listar_todos()
+            const clientes = await this.clienteService.listar_todos()
             return res.render('cliente',
                 {
                     stylesheet:'stylecliente.css',
@@ -24,7 +27,7 @@ class Cliente{
     async cadastrar(req,res){
         try {
             const Dados =  req.body
-            const validar_dados = cadastroClienteSchema.safeParse(Dados)
+            const validar_dados = this.cadastroClienteSchema.safeParse(Dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(
@@ -32,7 +35,7 @@ class Cliente{
                     )
                 })
             }
-            await ClienteService.cadastrar(Dados)
+            await this.clienteService.cadastrar(Dados)
             return res.json({
                 "msg":"Cliente cadastrado!"
             }) 
@@ -47,7 +50,7 @@ class Cliente{
         try {
             let Dados = req.body
             Dados.cliente_id = req.params.id
-            const validar_dados = atualizarClienteSchema.safeParse(Dados)
+            const validar_dados = this.atualizarClienteSchema.safeParse(Dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     mensagens: validar_dados.error.issues.map(
@@ -56,7 +59,7 @@ class Cliente{
                 })
             }
             
-            await ClienteService.editar(Dados)
+            await this.clienteService.editar(Dados)
             return res.json({
                 "msg":"Cliente editado!"
             }) 
@@ -69,7 +72,7 @@ class Cliente{
     async deletar(req,res){
         try {
             const idcliente = req.params.id
-            await ClienteService.deletar(idcliente)
+            await this.clienteService.deletar(idcliente)
             return res.json({
                 "msg":"Cliente deletado!"
             }) 
@@ -99,7 +102,7 @@ class Cliente{
     async formulario_editar(req,res){
         try {
             let clienteId = req.params.id
-            const cliente = await ClienteService.buscarCliente(clienteId)
+            const cliente = await this.clienteService.buscarCliente(clienteId)
             return res.render('editarcliente',
                 {
                     stylesheet:'editarcliente.css',
@@ -116,7 +119,7 @@ class Cliente{
     // Detalhes Cliente
     async detalhes(req,res){
         try {
-            const cliente = await ClienteService.detalhes(req.params.id)
+            const cliente = await this.clienteService.detalhes(req.params.id)
             return res.render('detalhesCliente',{
                 stylesheet:'detalhesCliente.css',
                 script:'detalhesCliente.js',
@@ -133,4 +136,4 @@ class Cliente{
 
 }
 
-module.exports = new Cliente()
+module.exports = ClienteController

@@ -1,19 +1,21 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../../database')
-const modelMedidaSobMedidaFeminina = require('../../../models/medida_sob_medida_feminina')
-const ServiceCliente = require('../../cliente')
-const ServiceFuncionario = require('../../funcionario')
-
 class MedidaSobMedida {
+    constructor(medidaSobMedidaFemininaModel,clienteService,funcionarioService,sequelize){
+        this.medidaSobMedidaFemininaModel = medidaSobMedidaFemininaModel
+        this.clienteService = clienteService
+        this.funcionarioService = funcionarioService
+        this.sequelize = sequelize
+    }
+
     async cadastrar(dados) {
         try {
             if (dados.cliente_id) {
-                const cliente = await ServiceCliente.buscarCliente(dados.cliente_id)
+                const cliente = await this.clienteService.buscarCliente(dados.cliente_id)
                 const medidaExistente = await this.buscarMedidaPorClienteId(dados.cliente_id)
                 if(medidaExistente){
                     throw new Error('Este cliente já tem tamanho Sob Medida Registrado!')
                 }
-                return modelMedidaSobMedidaFeminina.create({
+                return this.medidaSobMedidaFemininaModel.create({
                     cliente_id: dados.cliente_id,
                     busto: dados.busto,
                     cintura:dados.cintura,
@@ -25,12 +27,12 @@ class MedidaSobMedida {
                     largura_da_manga:dados.largura_da_manga
                 })
             }else if(dados.funcionario_id){
-                const funcionario = await ServiceFuncionario.buscar_funcionario_pelo_id(dados.funcionario_id)
+                const funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
                 const medidaExistente = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
                 if(medidaExistente){
                     throw new Error('Este cliente já tem tamanho Sob Medida Registrado!')
                 }
-                return modelMedidaSobMedidaFeminina.create({
+                return this.medidaSobMedidaFemininaModel.create({
                     funcionario_id: dados.funcionario_id,
                     busto: dados.busto,
                     cintura:dados.cintura,
@@ -42,7 +44,7 @@ class MedidaSobMedida {
                     largura_da_manga:dados.largura_da_manga
                 })
             }else{
-                return modelMedidaSobMedidaFeminina.create({
+                return this.medidaSobMedidaFemininaModel.create({
                     item_pedido_medida_id: dados.item_medida_id,
                     busto: dados.busto,
                     cintura:dados.cintura,
@@ -141,23 +143,23 @@ class MedidaSobMedida {
     }
 
     buscarMedidaPorClienteId(id) {
-        return modelMedidaSobMedidaFeminina.findOne({ where: { cliente_id: id } })
+        return this.medidaSobMedidaFemininaModel.findOne({ where: { cliente_id: id } })
     }
 
     buscarMedidaPorFuncionarioId(funcionario_id){
-        return modelMedidaSobMedidaFeminina.findOne({where:{funcionario_id:funcionario_id}})
+        return this.medidaSobMedidaFemininaModel.findOne({where:{funcionario_id:funcionario_id}})
     }
 
     buscarPorItemPedidoMedidaIdEMedidaId(id,itemMedidaId){
-        return modelMedidaSobMedidaFeminina.findOne({where:{id:id,item_pedido_medida_id:itemMedidaId}})
+        return this.medidaSobMedidaFemininaModel.findOne({where:{id:id,item_pedido_medida_id:itemMedidaId}})
     }
 
     buscarMedidaPorId(id) {
-        return modelMedidaSobMedidaFeminina.findOne({ where: { id: id } })
+        return this.medidaSobMedidaFemininaModel.findOne({ where: { id: id } })
     }
 
     async buscarMedidaPorItemId(id){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
                 SELECT
                     json_group_array(
                         json_object(
@@ -195,17 +197,17 @@ class MedidaSobMedida {
     }
 
     buscarMedidaPorItemPedidoMedidaId(id) {
-        return modelMedidaSobMedidaFeminina.findOne({ where: { item_pedido_medida_id: id } })
+        return this.medidaSobMedidaFemininaModel.findOne({ where: { item_pedido_medida_id: id } })
     }
 
     buscarporMedidaIdEClienteId(medidaSob_id,cliente_id){
-        return modelMedidaSobMedidaFeminina.findOne({where:{id:medidaSob_id,cliente_id:cliente_id}})
+        return this.medidaSobMedidaFemininaModel.findOne({where:{id:medidaSob_id,cliente_id:cliente_id}})
     }
 
     buscarporMedidaIdEFuncionarioId(medidaSob_id,funcionario_id){
-        return modelMedidaSobMedidaFeminina.findOne({where:{id:medidaSob_id,funcionario_id:funcionario_id}})
+        return this.medidaSobMedidaFemininaModel.findOne({where:{id:medidaSob_id,funcionario_id:funcionario_id}})
     }
     
 }
 
-module.exports = new MedidaSobMedida()
+module.exports = MedidaSobMedida

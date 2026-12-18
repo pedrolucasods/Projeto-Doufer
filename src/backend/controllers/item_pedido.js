@@ -1,9 +1,10 @@
-const ItemPedidoService = require('../services/itenspedido')
-
 class ItemPedido{
+    constructor(itemPedidoService){
+        this.itemPedidoService = itemPedidoService
+    }
     async detalhes(req,res){
         try {
-            const dados = await ItemPedidoService.detalhes(req.params.id)
+            const dados = await this.itemPedidoService.detalhes(req.params.id)
             return res.render('detalhes-item-pedido',
                 {
                     stylesheet:'detalhes-item-pedido.css',
@@ -18,4 +19,4 @@ class ItemPedido{
     }
 }
 
-module.exports = new ItemPedido()
+module.exports = ItemPedido

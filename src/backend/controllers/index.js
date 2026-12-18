@@ -1,8 +1,17 @@
+const {
+    clienteController,
+    funcionarioController,
+    pedidoController,
+    itemPedidoController,
+    medidaController,
+    homePageController
+} = require("../config/container")
+
 module.exports = {
-    clientes: require('./cliente'),
-    funcionarios: require('./funcionario'),
-    home: require('./home'),
-    pedido: require('./pedido'),
-    medida: require('./medida'),
-    item_pedido:require('./item_pedido')
+    clientes: clienteController,
+    funcionarios: funcionarioController,
+    home: homePageController,
+    pedido: pedidoController,
+    medida: medidaController,
+    item_pedido:itemPedidoController
 }

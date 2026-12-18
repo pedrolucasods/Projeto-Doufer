@@ -1,18 +1,29 @@
+class MedidaController{
+    constructor(itemPedidoMedidaService,
+        clienteMedidaService,
+        funcionarioMedidaService,
+        cadastroMedidaClienteSchema,
+        atualizarMedidaClienteSchema,
+        deletarMedidaClienteSchema,
+        cadastroMedidaFuncionarioSchema,
+        atualizarMedidaFuncionarioSchema,
+        deletarMedidaFuncionarioSchema,
+        cadastroMedidaItemPedidoSchema,
+        atualizarMedidaItemPedidoSchema){
 
-const ServiceItemPedidoMedida = require('../services/medidas/item_pedido_medida')
-const ServiceMedidaCliente = require('../services/medidas/medidas_clientes')
-const ServiceMedidaFuncionario = require('../services/medidas/medidas_funcionarios')
+            this.itemPedidoMedidaService = itemPedidoMedidaService
+            this.clienteMedidaService = clienteMedidaService
+            this.funcionarioMedidaService = funcionarioMedidaService
+            this.cadastroMedidaClienteSchema = cadastroMedidaClienteSchema
+            this.atualizarMedidaClienteSchema = atualizarMedidaClienteSchema
+            this.deletarMedidaClienteSchema = deletarMedidaClienteSchema
+            this.cadastroMedidaFuncionarioSchema = cadastroMedidaFuncionarioSchema
+            this.atualizarMedidaFuncionarioSchema = atualizarMedidaFuncionarioSchema
+            this.deletarMedidaFuncionarioSchema = deletarMedidaFuncionarioSchema
+            this.cadastroMedidaItemPedidoSchema = cadastroMedidaItemPedidoSchema
+            this.atualizarMedidaItemPedidoSchema = atualizarMedidaItemPedidoSchema
+        }
 
-const {cadastroMedidaClienteSchema,
-    atualizarMedidaClienteSchema,
-    deletarMedidaClienteSchema,
-    cadastroMedidaFuncionarioSchema,
-    atualizarMedidaFuncionarioSchema,
-    deletarMedidaFuncionarioSchema,
-    cadastroMedidaItemPedidoSchema,
-    atualizarMedidaItemPedidoSchema } = require('../validators')
-
-class Medida{
     formulario_cadastro_medidas_cliente_sob_medida_feminina(req,res){
         try {
             return res.render('./medidas/cliente/sob_medida_feminina/form_cadastro_sob_medida_feminina',{
@@ -58,7 +69,7 @@ class Medida{
     async formulario_atualizar_medidas_cliente_padrao(req,res){
         try {
             const dados = {tipo_medida:"padrao",medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
+            const medidas = await this.clienteMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/cliente/padrao/form_atualizar_padrao.css',
                 script:'./medidas/cliente/padrao/form_atualizar_padrao.js',
@@ -76,7 +87,7 @@ class Medida{
     async formulario_atualizar_medidas_cliente_sob_medida_feminina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
+            const medidas = await this.clienteMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina',{
                 stylesheet:'./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina.css',
                 script:'./medidas/cliente/sob_medida_feminina/form_atualizar_sob_medida_feminina.js',
@@ -94,7 +105,7 @@ class Medida{
     async formulario_atualizar_medidas_cliente_sob_medida_masculina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaCliente.buscarMedidaPorId(dados)
+            const medidas = await this.clienteMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
                 stylesheet:'./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
                 script:'./medidas/cliente/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
@@ -112,7 +123,7 @@ class Medida{
     async cadastrar_medida_cliente(req,res){
         try {
             const dados = req.body
-            const validar_dados = cadastroMedidaClienteSchema.safeParse(dados)
+            const validar_dados = this.cadastroMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -120,7 +131,7 @@ class Medida{
                     )
                 })
             }
-            const cadastroMedidas = await ServiceMedidaCliente.cadastrar_medidas(dados)
+            const cadastroMedidas = await this.clienteMedidaService.cadastrar_medidas(dados)
             if(!cadastroMedidas){
                 throw new Error(`Falha ao cadastrar medida!`)
             }
@@ -133,7 +144,7 @@ class Medida{
     async atualizar_medida_cliente(req,res){
         try {
             const dados = req.body
-            const validar_dados = atualizarMedidaClienteSchema.safeParse(dados)
+            const validar_dados = this.atualizarMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -141,7 +152,7 @@ class Medida{
                     )
                 })
             }
-            const atualizarMedidas = await ServiceMedidaCliente.atualizar(dados)
+            const atualizarMedidas = await this.clienteMedidaService.atualizar(dados)
             if(!atualizarMedidas){
                 throw new Error(`Falha ao cadastrar medida!`)
             }
@@ -154,7 +165,7 @@ class Medida{
     async deletar_medida_cliente(req,res){
         try {
             const dados = req.body
-            const validar_dados = deletarMedidaClienteSchema.safeParse(dados)
+            const validar_dados = this.deletarMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -162,7 +173,7 @@ class Medida{
                     )
                 })
             }
-            const deletarMedida = await ServiceMedidaCliente.deletar(dados)
+            const deletarMedida = await this.clienteMedidaService.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -172,7 +183,7 @@ class Medida{
     async listar_medidas_cliente(req,res){
         try {
             const clienteId = req.params.id
-            const medidas_cliente = await ServiceMedidaCliente.buscar_medidas_cliente(clienteId)
+            const medidas_cliente = await this.clienteMedidaService.buscar_medidas_cliente(clienteId)
             return res.render("./medidas/cliente/medidas",{
                 stylesheet:'./medidas/cliente/medidas.css',
                 script:'./medidas/cliente/medidas.js',
@@ -188,7 +199,7 @@ class Medida{
     async listar_medidas_item_pedido_padrao(req,res){
         try {
             const dados = {tipo_medida:"padrao",item_id:req.params.id}
-            const medidas = await ServiceItemPedidoMedida.listar_medidas_item_pedido(dados)
+            const medidas = await this.itemPedidoMedidaService.listar_medidas_item_pedido(dados)
             return res.render('./medidas/item_pedido/padrao/listar_padrao',{
                 stylesheet:'./medidas/item_pedido/padrao/listar_padrao.css',
                 script:'./medidas/item_pedido/padrao/listar_padrao.js',
@@ -204,7 +215,7 @@ class Medida{
     async listar_medidas_item_pedido_sob_medida_feminina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],item_id:req.params.id}
-            const medidas = await ServiceItemPedidoMedida.listar_medidas_item_pedido(dados)
+            const medidas = await this.itemPedidoMedidaService.listar_medidas_item_pedido(dados)
             return res.render('./medidas/item_pedido/sob_medida_feminina/listar_sob_medida_feminina',{
                 stylesheet:'./medidas/item_pedido/sob_medida_feminina/listar_sob_medida_feminina.css',
                 script:'./medidas/item_pedido/sob_medida_feminina/listar_sob_medida_feminina.js',
@@ -220,7 +231,7 @@ class Medida{
     async listar_medidas_item_pedido_sob_medida_masculina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],item_id:req.params.id}
-            const medidas = await ServiceItemPedidoMedida.listar_medidas_item_pedido(dados)
+            const medidas = await this.itemPedidoMedidaService.listar_medidas_item_pedido(dados)
             // return res.send(medidas)
             return res.render('./medidas/item_pedido/sob_medida_masculina/listar_sob_medida_masculina',{
                 stylesheet:'./medidas/item_pedido/sob_medida_masculina/listar_sob_medida_masculina.css',
@@ -237,7 +248,7 @@ class Medida{
     async formulario_cadastro_medidas_padrao_item_pedido(req,res){
         try {
             const item_id = req.params.id
-            const dados = await ServiceItemPedidoMedida.dados_formulario_cadastro_medidas_item_pedido(item_id)
+            const dados = await this.itemPedidoMedidaService.dados_formulario_cadastro_medidas_item_pedido(item_id)
             return res.render('./medidas/item_pedido/padrao/form_cadastro_padrao',{
                 stylesheet:'./medidas/item_pedido/padrao/form_cadastro_padrao.css',
                 script:'./medidas/item_pedido/padrao/form_cadastro_padrao.js',
@@ -253,7 +264,7 @@ class Medida{
     async formulario_cadastro_medidas_sob_medida_item_pedido_feminina(req,res){
         try {
             const item_id = req.params.id
-            const dados = await ServiceItemPedidoMedida.dados_formulario_cadastro_medidas_item_pedido(item_id)
+            const dados = await this.itemPedidoMedidaService.dados_formulario_cadastro_medidas_item_pedido(item_id)
             return res.render('./medidas/item_pedido/sob_medida_feminina/form_cadastro_sob_medida_feminina',{
                 stylesheet:'./medidas/item_pedido/sob_medida_feminina/form_cadastro_sob_medida_feminina.css',
                 script:'./medidas/item_pedido/sob_medida_feminina/form_cadastro_sob_medida_feminina.js',
@@ -269,7 +280,7 @@ class Medida{
     async formulario_cadastro_medidas_sob_medida_item_pedido_masculina(req,res){
         try {
             const item_id = req.params.id
-            const dados = await ServiceItemPedidoMedida.dados_formulario_cadastro_medidas_item_pedido(item_id)
+            const dados = await this.itemPedidoMedidaService.dados_formulario_cadastro_medidas_item_pedido(item_id)
             return res.render('./medidas/item_pedido/sob_medida_masculina/form_cadastro_sob_medida_masculina',{
                 stylesheet:'./medidas/item_pedido/sob_medida_masculina/form_cadastro_sob_medida_masculina.css',
                 script:'./medidas/item_pedido/sob_medida_masculina/form_cadastro_sob_medida_masculina.js',
@@ -285,7 +296,7 @@ class Medida{
     async formulario_atualizar_medidas_sob_medida_item_pedido(req,res){
         try {
             const medida_id = req.params.id
-            const dados = await ServiceItemPedidoMedida.dados_formulario_atualizar(medida_id)
+            const dados = await this.itemPedidoMedidaService.dados_formulario_atualizar(medida_id)
             return res.render('upMedidaSobMedidaItemPedido',{
                 stylesheet:'upMedidaSobMedidaItemPedido.css',
                 script:'upMedidaSobMedidaItemPedido.js',
@@ -301,7 +312,7 @@ class Medida{
     async formulario_atualizar_medidas_padrao_item_pedido(req,res){
         try {
             const medida_id = req.params.id
-            const dados = await ServiceItemPedidoMedida.dados_formulario_atualizar(medida_id)
+            const dados = await this.itemPedidoMedidaService.dados_formulario_atualizar(medida_id)
             return res.render('./medidas/item_pedido/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/item_pedido/padrao/form_atualizar_padrao.css',
                 script:'./medidas/item_pedido/padrao/form_atualizar_padrao.js',
@@ -317,7 +328,7 @@ class Medida{
     async cadastrar_medida_itemPedido(req,res){
         try {
             const dados = req.body
-            const validar_dados = cadastroMedidaItemPedidoSchema.safeParse(dados)
+            const validar_dados = this.cadastroMedidaItemPedidoSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -325,7 +336,7 @@ class Medida{
                     )
                 })
             }
-            const cadastro = await ServiceItemPedidoMedida.cadastrar(dados)
+            const cadastro = await this.itemPedidoMedidaService.cadastrar(dados)
             return res.json({"msg":"Cadastro com sucesso!"})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -335,7 +346,7 @@ class Medida{
     async atualizar_medida_itemPedido(req,res){
         try {
             const dados = req.body
-            const validar_dados = atualizarMedidaItemPedidoSchema.safeParse(dados)
+            const validar_dados = this.atualizarMedidaItemPedidoSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error:validar_dados.error.issues.map(
@@ -343,7 +354,7 @@ class Medida{
                     )
                 })
             }
-            const atualizar = await ServiceItemPedidoMedida.atualizar(dados)
+            const atualizar = await this.itemPedidoMedidaService.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -353,7 +364,7 @@ class Medida{
     async cadastrar_medida_funcionario(req,res){
         try {
             const dados = req.body
-            const validar_dados = cadastroMedidaFuncionarioSchema.safeParse(dados)
+            const validar_dados = this.cadastroMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -361,7 +372,7 @@ class Medida{
                     )
                 })
             }
-            const cadastro = await ServiceMedidaFuncionario.cadastrar(dados)
+            const cadastro = await this.funcionarioMedidaService.cadastrar(dados)
             return res.json({"msg":"Cadastro com sucesso!"})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -371,7 +382,7 @@ class Medida{
     async atualizar_medida_funcionario(req,res){
         try {
             const dados = req.body
-            const validar_dados = atualizarMedidaFuncionarioSchema.safeParse(dados)
+            const validar_dados = this.atualizarMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -379,7 +390,7 @@ class Medida{
                     )
                 })
             }
-            const atualizar = await ServiceMedidaFuncionario.atualizar(dados)
+            const atualizar = await this.funcionarioMedidaService.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -389,7 +400,7 @@ class Medida{
     async deletar_medida_funcionario(req,res){
         try {
             const dados = req.body
-            const validar_dados = deletarMedidaFuncionarioSchema.safeParse(dados)
+            const validar_dados = this.deletarMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
                 return res.status(400).json({
                     error: validar_dados.error.issues.map(
@@ -397,7 +408,7 @@ class Medida{
                     )
                 })
             }
-            const deletarMedida = await ServiceMedidaFuncionario.deletar(dados)
+            const deletarMedida = await this.funcionarioMedidaService.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
         } catch (error) {
             return res.status(500).json({"erro":`${error.message}`})
@@ -407,7 +418,7 @@ class Medida{
     async listar_medidas_funcionario(req,res){
         try {
             const funcionarioId = req.params.id
-            const medidas_funcionario = await ServiceMedidaFuncionario.buscar_medidas_funcionario(funcionarioId)
+            const medidas_funcionario = await this.funcionarioMedidaService.buscar_medidas_funcionario(funcionarioId)
             return res.render("./medidas/funcionario/medidas",{
                 stylesheet:'./medidas/funcionario/medidas.css',
                 script:'./medidas/funcionario/medidas.js',
@@ -465,7 +476,7 @@ class Medida{
     async formulario_atualizar_medidas_funcionario_padrao(req,res){
         try {
             const dados = {tipo_medida:"padrao",medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
+            const medidas = await this.funcionarioMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/funcionario/padrao/form_atualizar_padrao.css',
                 script:'./medidas/funcionario/padrao/form_atualizar_padrao.js',
@@ -483,7 +494,7 @@ class Medida{
     async formulario_atualizar_medidas_funcionario_sob_medida_feminina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"feminino"}],medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
+            const medidas = await this.funcionarioMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina',{
                 stylesheet:'./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina.css',
                 script:'./medidas/funcionario/sob_medida_feminina/form_atualizar_sob_medida_feminina.js',
@@ -501,7 +512,7 @@ class Medida{
     async formulario_atualizar_medidas_funcionario_sob_medida_masculina(req,res){
         try {
             const dados = {tipo_medida:"sob_medida",medidas:[{sexo:"masculino"}],medida_id:req.params.medidaId}
-            const medidas = await ServiceMedidaFuncionario.buscarMedidaPorId(dados)
+            const medidas = await this.funcionarioMedidaService.buscarMedidaPorId(dados)
             return res.render('./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
                 stylesheet:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
                 script:'./medidas/funcionario/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
@@ -517,4 +528,4 @@ class Medida{
     }
 }
 
-module.exports = new Medida()
+module.exports = MedidaController

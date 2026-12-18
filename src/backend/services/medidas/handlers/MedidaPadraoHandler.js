@@ -1,42 +1,41 @@
 const {QueryTypes} = require('sequelize')
-const sequelize = require('../../../database')
-const ModelmedidasPadrao = require('../../../models/medidas_padrao')
-const modelItensPedido = require('../../../models/itensPedidos')
-const { where } = require('sequelize')
-const ServiceCliente = require('../../cliente')
-const ServiceFuncionario = require('../../funcionario')
-const ServiceItens = require('../../itenspedido')
-const { query } = require('../../../routes/routes')
 
 class MedidaPadrao {
+    constructor(medidaPadraoModel,clienteService,funcionarioService,sequelize){
+        this.medidaPadraoModel = medidaPadraoModel
+        this.clienteService = clienteService
+        this.funcionarioService = funcionarioService
+        this.sequelize = sequelize
+    }
+
     async cadastrar(dados) {
         try {
             if(dados.cliente_id) {
-                const buscaCliente = await ServiceCliente.buscarCliente(dados.cliente_id)
+                const buscaCliente = await this.clienteService.buscarCliente(dados.cliente_id)
                 const buscaMedida = await this.buscarMedidaPorClienteId(dados.cliente_id)
                 if(buscaMedida){
                     throw new Error('Ja existe uma medida cadastrada!')
                 }
-                return ModelmedidasPadrao.create({
+                return this.medidaPadraoModel.create({
                     cliente_id: dados.cliente_id,
                     sexo:dados.sexo,
                     tamanho: dados.tamanho,
                     ajuste: dados.ajuste
                 })
             }else if(dados.funcionario_id) {
-                const buscaFuncionario = await ServiceFuncionario.buscar_funcionario_pelo_id(dados.funcionario_id)
+                const buscaFuncionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
                 const buscaMedida = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
                 if(buscaMedida){
                     throw new Error('Ja existe uma medida cadastrada!')
                 }
-                return ModelmedidasPadrao.create({
+                return this.medidaPadraoModel.create({
                     funcionario_id: dados.funcionario_id,
                     sexo: dados.sexo,
                     tamanho: dados.tamanho,
                     ajuste: dados.ajuste
                 })
             }else if(dados.item_medida_id) {
-                return ModelmedidasPadrao.create({
+                return this.medidaPadraoModel.create({
                     item_pedido_medida_id: dados.item_medida_id,
                     sexo: dados.sexo,
                     tamanho: dados.tamanho,
@@ -116,23 +115,23 @@ class MedidaPadrao {
     }
 
     buscarMedidaPorClienteId(cliente_id){
-        return ModelmedidasPadrao.findOne({where:{cliente_id:cliente_id}})
+        return this.medidaPadraoModel.findOne({where:{cliente_id:cliente_id}})
     }
 
     buscarMedidaPorFuncionarioId(funcionario_id){
-        return ModelmedidasPadrao.findOne({where:{funcionario_id:funcionario_id}})
+        return this.medidaPadraoModel.findOne({where:{funcionario_id:funcionario_id}})
     }
 
     buscarPorItemPedidoMedidaIdEMedidaId(id,itemMedidaId){
-        return ModelmedidasPadrao.findOne({where:{id:id,item_pedido_medida_id:itemMedidaId}})
+        return this.medidaPadraoModel.findOne({where:{id:id,item_pedido_medida_id:itemMedidaId}})
     }
 
     buscarMedidaPorId(medidaPadrao_id){
-        return ModelmedidasPadrao.findOne({where:{id:medidaPadrao_id}})
+        return this.medidaPadraoModel.findOne({where:{id:medidaPadrao_id}})
     }
 
     async buscarMedidaPorItemId(id){
-        let dados = await sequelize.query(`
+        let dados = await this.sequelize.query(`
                 SELECT
                     json_group_array(
                         json_object(
@@ -165,17 +164,17 @@ class MedidaPadrao {
     }
 
     buscarMedidaPorItemPedidoMedidaId(id) {
-        return ModelmedidasPadrao.findOne({ where: { item_pedido_medida_id: id } })
+        return this.medidaPadraoModel.findOne({ where: { item_pedido_medida_id: id } })
     }
 
     buscarporMedidaIdEClienteId(medidaPadrao_id,cliente_id){
-        return ModelmedidasPadrao.findOne({where:{id:medidaPadrao_id,cliente_id:cliente_id}})
+        return this.medidaPadraoModel.findOne({where:{id:medidaPadrao_id,cliente_id:cliente_id}})
     }
 
     buscarporMedidaIdEFuncionarioId(medidaPadrao_id,funcionario_id){
-        return ModelmedidasPadrao.findOne({where:{id:medidaPadrao_id,funcionario_id:funcionario_id}})
+        return this.medidaPadraoModel.findOne({where:{id:medidaPadrao_id,funcionario_id:funcionario_id}})
     }
 
 }
 
-module.exports = new MedidaPadrao()
+module.exports = MedidaPadrao
