@@ -19,7 +19,7 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao listar os clientes: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao listar os clientes: ${error}`)
         }
     }
 
@@ -41,7 +41,7 @@ class ClienteController{
             }) 
         
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -64,7 +64,7 @@ class ClienteController{
                 "msg":"Cliente editado!"
             }) 
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -77,7 +77,7 @@ class ClienteController{
                 "msg":"Cliente deletado!"
             }) 
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -94,7 +94,7 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar o formulario de cadastro: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao carregar o formulario de cadastro: ${error}`)
         }
     }
 
@@ -112,7 +112,7 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar ao editar cliente: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao carregar ao editar cliente: ${error}`)
         }
     }
 
@@ -129,7 +129,7 @@ class ClienteController{
             })
 
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar os dados do cliente: ${error.message}`)
+            return res.status(error.statusCode || 500).json({"erro":`Erro ao carregar os dados do cliente: ${error.message}`})
         }
     }
 

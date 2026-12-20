@@ -1,4 +1,5 @@
 const {QueryTypes} = require('sequelize')
+const {BadRequestException} = require("../../exceptions")
 class MedidasClienteService {
     constructor(medidaPadraoHandler,medidaSobMedidaFemininaHandler,medidaSobMedidaMasculinaHandler,sequelize){
         this.medidaPadraoHandler = medidaPadraoHandler
@@ -15,39 +16,25 @@ class MedidasClienteService {
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
             return this.medidaSobMedidaMasculinaHandler
         }else{
-            throw new Error("Tipo de Medida Inválida!")
+            throw new BadRequestException("Tipo de Medida Inválida!")
         }
         
     }
 
     // cadastro
     async cadastrar_medidas(dados) {
-        try {
-            const handler = this.obterHandler(dados)
-            return await handler.cadastrar(dados.medidas[0])
-        } catch (error) {
-            throw new Error(`${error.message}`)
-        }
-
+        const handler = this.obterHandler(dados)
+        return await handler.cadastrar(dados.medidas[0])
     }
     
     async atualizar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            return await handler.atualizar(dados.medidas[0])
-        } catch (error) {
-            throw new Error(`${error.message}`)
-        }
-
+        const handler = this.obterHandler(dados)
+        return await handler.atualizar(dados.medidas[0])
     }
 
     async deletar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            return await handler.deletar(dados)
-        } catch (error) {
-            throw new Error(`${error.message}`)
-        }
+        const handler = this.obterHandler(dados)
+        return await handler.deletar(dados)
     }
 
     async buscar_medidas_cliente(id){

@@ -20,7 +20,7 @@ class PedidoController{
                 
             })
         } catch (error) {
-            return res.status(500).send(`Erro ao trazer ao exibir os pedidos: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao trazer ao exibir os pedidos: ${error}`)
         }
     }
 
@@ -47,7 +47,7 @@ class PedidoController{
                 msg: req.query.msg || null})
 
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -68,7 +68,7 @@ class PedidoController{
                 "msg":"Pedido Adicionado!"
             }) 
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -90,7 +90,7 @@ class PedidoController{
             })
 
         } catch (error) {
-            return res.status(500).send(`Erro ao editar pedido: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao editar pedido: ${error}`)
         }
     }
 
@@ -104,7 +104,7 @@ class PedidoController{
                 })
             }
         } catch (error) {
-            return res.status(500).json({'Erro':`${error}`})
+            return res.status(error.statusCode || 500).json({'Erro':`${error}`})
         }
     }
 
@@ -117,7 +117,7 @@ class PedidoController{
             }) 
         } catch (error) {
             console.log(error)
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -130,7 +130,7 @@ class PedidoController{
                 dados: pedidos
             })
         } catch (error) {
-            return res.status(500).send(`Erro ao listar os pedidos do cliente: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao listar os pedidos do cliente: ${error}`)
         }
     }
 
@@ -144,7 +144,7 @@ class PedidoController{
                     dados
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao exibir os detalhes do pedido!: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao exibir os detalhes do pedido!: ${error}`)
         }
     }
 }

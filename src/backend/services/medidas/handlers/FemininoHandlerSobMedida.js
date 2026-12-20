@@ -1,4 +1,5 @@
 const {QueryTypes} = require('sequelize')
+const {NotFoundException,ConflictException} = require("../../../exceptions")
 class MedidaSobMedida {
     constructor(medidaSobMedidaFemininaModel,clienteService,funcionarioService,sequelize){
         this.medidaSobMedidaFemininaModel = medidaSobMedidaFemininaModel
@@ -8,138 +9,125 @@ class MedidaSobMedida {
     }
 
     async cadastrar(dados) {
-        try {
-            if (dados.cliente_id) {
-                const cliente = await this.clienteService.buscarCliente(dados.cliente_id)
-                const medidaExistente = await this.buscarMedidaPorClienteId(dados.cliente_id)
-                if(medidaExistente){
-                    throw new Error('Este cliente já tem tamanho Sob Medida Registrado!')
-                }
-                return this.medidaSobMedidaFemininaModel.create({
-                    cliente_id: dados.cliente_id,
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                })
-            }else if(dados.funcionario_id){
-                const funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
-                const medidaExistente = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
-                if(medidaExistente){
-                    throw new Error('Este cliente já tem tamanho Sob Medida Registrado!')
-                }
-                return this.medidaSobMedidaFemininaModel.create({
-                    funcionario_id: dados.funcionario_id,
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                })
-            }else{
-                return this.medidaSobMedidaFemininaModel.create({
-                    item_pedido_medida_id: dados.item_medida_id,
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                },{transaction:dados.transacao})
+        if (dados.cliente_id) {
+            const cliente = await this.clienteService.buscarCliente(dados.cliente_id)
+            const medidaExistente = await this.buscarMedidaPorClienteId(dados.cliente_id)
+            if(medidaExistente){
+                throw new ConflictException('Este cliente já tem tamanho Sob Medida Registrado!')
             }
-        } catch (error) {
-            throw new Error(`${error.message}`)
+            return this.medidaSobMedidaFemininaModel.create({
+                cliente_id: dados.cliente_id,
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            })
+        }else if(dados.funcionario_id){
+            const funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
+            const medidaExistente = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
+            if(medidaExistente){
+                throw new ConflictException('Este cliente já tem tamanho Sob Medida Registrado!')
+            }
+            return this.medidaSobMedidaFemininaModel.create({
+                funcionario_id: dados.funcionario_id,
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            })
+        }else{
+            return this.medidaSobMedidaFemininaModel.create({
+                item_pedido_medida_id: dados.item_medida_id,
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            },{transaction:dados.transacao})
         }
 
     }
 
     async atualizar(dados){
-        try {
-            if(dados.cliente_id){
-                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-                if(!buscaMedida){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                })
-            }else if(dados.funcionario_id){
-                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-                if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                })
-            }else if(dados.item_medida_id){
-                const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
-                if(!buscaMedida){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    busto: dados.busto,
-                    cintura:dados.cintura,
-                    quadril:dados.quadril,
-                    comprimento:dados.comprimento,
-                    ombro:dados.ombro,
-                    costas:dados.costas,
-                    comprimento_da_manga:dados.comprimento_da_manga,
-                    largura_da_manga:dados.largura_da_manga
-                },{transaction:dados.transacao})
+        if(dados.cliente_id){
+            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+            if(!buscaMedida){
+                throw new NotFoundException('Medida não encontrada!')
             }
-            
-            
-        } catch (error) {
-            throw new Error(`${error.message}`)
+            return buscaMedida.update({
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            })
+        }else if(dados.funcionario_id){
+            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+            if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+            return buscaMedida.update({
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            })
+        }else if(dados.item_medida_id){
+            const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
+            if(!buscaMedida){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+            return buscaMedida.update({
+                busto: dados.busto,
+                cintura:dados.cintura,
+                quadril:dados.quadril,
+                comprimento:dados.comprimento,
+                ombro:dados.ombro,
+                costas:dados.costas,
+                comprimento_da_manga:dados.comprimento_da_manga,
+                largura_da_manga:dados.largura_da_manga
+            },{transaction:dados.transacao})
         }
+            
     }
 
     async deletar(dados){
-        try {
-            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-            if(!buscaMedida){
-                throw new Error('Medida não encontrada!')
-            }
-            if(dados.cliente_id){
-                if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }else if(dados.funcionario_id){
-                if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }else if(dados.item_pedido_medida_id){
-                if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_pedido_medida_id != dados.item_pedido_medida_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }
-            return await buscaMedida.destroy()
-        } catch (error) {
-            throw new Error(`${error.message}`)
+        const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+        if(!buscaMedida){
+            throw new NotFoundException('Medida não encontrada!')
         }
+        if(dados.cliente_id){
+            if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }else if(dados.funcionario_id){
+            if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }else if(dados.item_pedido_medida_id){
+            if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_pedido_medida_id != dados.item_pedido_medida_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }
+        return await buscaMedida.destroy()
     }
 
     buscarMedidaPorClienteId(id) {

@@ -1,4 +1,5 @@
 const {QueryTypes} = require('sequelize')
+const {NotFoundException,BadRequestException,ConflictException} = require("../../exceptions")
 class ItemPedidoMedidaFuncionarioService{
     constructor(medidaPadraoHandler, medidaSobMedidaFemininaHandler, medidaSobMedidaMasculinaHandler,
         itemPedidoMedidaFuncionarioModel,funcionarioService,sequelize){
@@ -46,7 +47,7 @@ class ItemPedidoMedidaFuncionarioService{
             }
             return [this.medidaSobMedidaMasculinaHandler,query_cadastro]
         }else{
-            throw new Error("Tipo de Medida Inválida!")
+            throw new BadRequestException("Tipo de Medida Inválida!")
         }
         
     }
@@ -59,7 +60,7 @@ class ItemPedidoMedidaFuncionarioService{
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
             return this.campoSobMedidaMasculina
         }else{
-            throw new Error("Tipo de Medida Inválida!")
+            throw new BadRequestException("Tipo de Medida Inválida!")
         }
         
     }
@@ -69,17 +70,17 @@ class ItemPedidoMedidaFuncionarioService{
         const busca_funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
 
         if(!busca_funcionario || busca_funcionario.cliente_id != dados.cliente_id){
-            throw new Error("Funcionário Inválido!")
+            throw new BadRequestException("Funcionário Inválido!")
         }
 
         const buscaMedida = await handler.buscarMedidaPorFuncionarioId(dados.funcionario_id)
         if(!buscaMedida){
-            throw new Error("Medida Não encontrada!")
+            throw new NotFoundException("Medida Não encontrada!")
         }
 
         const vinculo_existente = await this.buscarVinculoPorFuncionarioIdEItemId(dados)
         if(vinculo_existente){
-            throw new Error("Funcionário já possui vinculo de medida com esse Item!")
+            throw new ConflictException("Funcionário já possui vinculo de medida com esse Item!")
         }
         const cadastro = query_cadastro(dados,buscaMedida.id)
         return cadastro

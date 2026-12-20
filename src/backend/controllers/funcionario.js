@@ -44,7 +44,7 @@ class FuncionarioController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -65,7 +65,7 @@ class FuncionarioController{
                 "msg":`Funcionario Cadastrado Com Sucesso!`
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
         
     }
@@ -81,7 +81,7 @@ class FuncionarioController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -101,7 +101,7 @@ class FuncionarioController{
                 "msg":`${atualizar.nome} foi Atualizado!`
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 

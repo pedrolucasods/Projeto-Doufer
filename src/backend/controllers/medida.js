@@ -34,7 +34,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -48,7 +48,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -62,7 +62,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -80,7 +80,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -98,7 +98,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -116,7 +116,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -137,7 +137,7 @@ class MedidaController{
             }
             return res.json({'msg':'Medida Cadastrada com sucesso!'})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -158,7 +158,7 @@ class MedidaController{
             }
             return res.json({'msg':'Medida atualizada com sucesso!'})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -176,7 +176,7 @@ class MedidaController{
             const deletarMedida = await this.clienteMedidaService.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -192,7 +192,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -208,7 +208,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -224,7 +224,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -241,7 +241,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -257,7 +257,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -273,7 +273,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -289,7 +289,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -305,7 +305,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -321,7 +321,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -339,7 +339,7 @@ class MedidaController{
             const cadastro = await this.itemPedidoMedidaService.cadastrar(dados)
             return res.json({"msg":"Cadastro com sucesso!"})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -357,7 +357,7 @@ class MedidaController{
             const atualizar = await this.itemPedidoMedidaService.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -375,7 +375,7 @@ class MedidaController{
             const cadastro = await this.funcionarioMedidaService.cadastrar(dados)
             return res.json({"msg":"Cadastro com sucesso!"})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -393,7 +393,7 @@ class MedidaController{
             const atualizar = await this.funcionarioMedidaService.atualizar(dados)
             return res.json({"msg":"Medida Atualizada Com Sucesso!"})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -411,7 +411,7 @@ class MedidaController{
             const deletarMedida = await this.funcionarioMedidaService.deletar(dados)
             return res.json({'msg':'Medida deletada com sucesso!'})
         } catch (error) {
-            return res.status(500).json({"erro":`${error.message}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -427,7 +427,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(500).json({"erro":`${error}`})
+            return res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -441,7 +441,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -455,7 +455,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -469,7 +469,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500).json({"erro":`${error}`})
         }
     }
 
@@ -487,7 +487,7 @@ class MedidaController{
                 msg:req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -505,7 +505,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 
@@ -523,7 +523,7 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
         }
     }
 }

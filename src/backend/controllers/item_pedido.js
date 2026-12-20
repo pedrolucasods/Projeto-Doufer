@@ -14,7 +14,7 @@ class ItemPedido{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao exibir os detalhes do item!: ${error}`)
+            return res.status(error.statusCode || 500).send(`Erro ao exibir os detalhes do item!: ${error}`)
         }
     }
 }
