@@ -1,4 +1,4 @@
-const sequelize = require("sequelize")
+const sequelize = require("../../database")
 const modelItemPedido = require("../../models/itensPedidos")
 
 const ItemPedidoService = require("../../services/itenspedido")

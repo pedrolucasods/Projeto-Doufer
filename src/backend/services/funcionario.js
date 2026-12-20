@@ -1,6 +1,5 @@
 const {QueryTypes} = require('sequelize')
-const modelFuncionario = require('../models/funcionarios')
-const ClienteService = require('./cliente')
+const {NotFoundException, ConflictException} = require("../exceptions")
 class FuncionarioService{
     constructor(funcionarioModel,clienteService,sequelize){
         this.funcionarioModel = funcionarioModel
@@ -9,7 +8,7 @@ class FuncionarioService{
     }
 
     async listar(cliente_id){
-        const cliente = await ClienteService.buscarCliente(cliente_id)
+        const cliente = await this.clienteService.buscarCliente(cliente_id)
         if(!cliente || cliente.tipo_cliente != "empresa"){
             throw new Error("Empresa Não Encontrada!")
         }
