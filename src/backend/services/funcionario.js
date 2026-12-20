@@ -1,6 +1,5 @@
 const {QueryTypes} = require('sequelize')
-const modelFuncionario = require('../models/funcionarios')
-const ClienteService = require('./cliente')
+const {NotFoundException, ConflictException, BadRequestException} = require("../exceptions")
 class FuncionarioService{
     constructor(funcionarioModel,clienteService,sequelize){
         this.funcionarioModel = funcionarioModel
@@ -9,9 +8,9 @@ class FuncionarioService{
     }
 
     async listar(cliente_id){
-        const cliente = await ClienteService.buscarCliente(cliente_id)
+        const cliente = await this.clienteService.buscarCliente(cliente_id)
         if(!cliente || cliente.tipo_cliente != "empresa"){
-            throw new Error("Empresa Não Encontrada!")
+            throw new NotFoundException("Empresa Não Encontrada!")
         }
         // const funcios = await modelFuncionario.findAll({where:{cliente_id:cliente.id}})
         let dados = await this.sequelize.query(`
@@ -44,7 +43,7 @@ class FuncionarioService{
     async buscar_funcionario_pelo_id(id){
         const funcionario = await this.funcionarioModel.findOne({where:{id:id}})
         if(!funcionario){
-            throw new Error("Funcionario Não Encontrado!")
+            throw new NotFoundException("Funcionario Não Encontrado!")
         }
         return funcionario
     }
@@ -60,14 +59,14 @@ class FuncionarioService{
     }
 
     async cadastrar(dados){
-        const busca_cliente = await ClienteService.buscarCliente(dados.cliente_id)
+        const busca_cliente = await this.clienteService.buscarCliente(dados.cliente_id)
         if(!busca_cliente || busca_cliente.tipo_cliente != "empresa"){
-            throw new Error("Empresa Inválida!")
+            throw new BadRequestException("Empresa Inválida!")
         }
 
         const funcionario_mesmo_nome = await this.buscar_funcionario_pelo_nome_e_clienteId(dados.nome,dados.cliente_id)
         if(funcionario_mesmo_nome){
-            throw new Error("Funcionario com Mesmo Nome Encontrado!")
+            throw new ConflictException("Funcionario com Mesmo Nome Encontrado!")
         }
 
         dados.telefone = dados.telefone.replace(/\D/g, '')
@@ -83,7 +82,7 @@ class FuncionarioService{
     async atualizar(dados){
         const funcionario = await this.buscar_funcionario_pelo_id(dados.funcionario_id)
         if(!funcionario){
-            throw new Error("Funcionario Não Encontrado!")
+            throw new NotFoundException("Funcionario Não Encontrado!")
         }
 
         const funcionario_mesmo_nome = await this.buscar_funcionario_pelo_nome_e_clienteId(dados.nome,funcionario.cliente_id)
@@ -91,7 +90,7 @@ class FuncionarioService{
             funcionario_mesmo_nome && 
             funcionario_mesmo_nome.id != funcionario.id
         ){
-            throw new Error("Já Existe um Funcionario Com Esse Nome Nessa Empresa!")
+            throw new ConflictException("Já Existe um Funcionario Com Esse Nome Nessa Empresa!")
         }
 
         dados.telefone = dados.telefone.replace(/\D/g, '')
@@ -104,7 +103,7 @@ class FuncionarioService{
     async deletar(id){
         const funcionario = await this.funcionarioModel.findOne({where:{id:id}})
         if(!funcionario){
-            throw new Error("Funcionario Não Encontrado!")
+            throw new NotFoundException("Funcionario Não Encontrado!")
         }
         return await funcionario.destroy()
     }

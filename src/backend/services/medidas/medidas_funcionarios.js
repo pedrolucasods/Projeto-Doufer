@@ -1,4 +1,5 @@
 const {QueryTypes} = require('sequelize')
+const {NotFoundException,BadRequestException,ConflictException} = require("../../exceptions")
 class MedidasFuncionario{
     constructor(medidaPadraoHandler,medidaSobMedidaFemininaHandler,medidaSobMedidaMasculinaHandler,itemPedidoMedidaFuncionarioService,sequelize){
         this.medidaPadraoHandler = medidaPadraoHandler
@@ -16,7 +17,7 @@ class MedidasFuncionario{
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
             return this.medidaSobMedidaMasculinaHandler
         }else{
-            throw new Error("Tipo de Medida Inválida!")
+            throw new BadRequestException("Tipo de Medida Inválida!")
         }
     }
 
@@ -118,34 +119,22 @@ class MedidasFuncionario{
     }
 
     async cadastrar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            return await handler.cadastrar(dados.medidas[0])
-        } catch (error) {
-            throw new Error(`${error.message}`)
-        }
+        const handler = this.obterHandler(dados)
+        return await handler.cadastrar(dados.medidas[0])
     }
 
     async atualizar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            return await handler.atualizar(dados.medidas[0])
-        } catch (error) {
-            throw new Error(`${error.message}`)
-        }
+        const handler = this.obterHandler(dados)
+        return await handler.atualizar(dados.medidas[0])
     }
 
     async deletar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            const busca_vinculo = await this.itemPedidoMedidaFuncionarioService.buscarVinculoPorFuncionarioIdEMedidaId(dados)
-            if(busca_vinculo){
-                throw new Error("Medida Vinculada a um Item Pedido")
-            }
-            return await handler.deletar(dados)
-        } catch (error) {
-            throw new Error(`${error.message}`)
+        const handler = this.obterHandler(dados)
+        const busca_vinculo = await this.itemPedidoMedidaFuncionarioService.buscarVinculoPorFuncionarioIdEMedidaId(dados)
+        if(busca_vinculo){
+            throw new ConflictException("Medida Vinculada a um Item Pedido")
         }
+        return await handler.deletar(dados)
     }
 
     async buscarMedidaPorId(dados){

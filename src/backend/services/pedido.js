@@ -1,5 +1,5 @@
 const {QueryTypes} = require('sequelize')
-
+const {NotFoundException,ConflictException,BadRequestException} = require("../exceptions")
 class PedidoService{
     constructor(modelPedido,clienteService,itemPedidoService,sequelize){
         this.modelPedido = modelPedido
@@ -65,15 +65,15 @@ class PedidoService{
 
             const cliente = await this.clienteService.buscarCliente(dados.clienteId)
             if(!cliente){
-                throw new Error('Cliente não existe!')
+                throw new NotFoundException('Cliente não existe!')
             }
 
             if(cliente.tipo_cliente != dados.tipo_cliente){
-                throw new Error("Cliente selecionado não corresponde ao tipo informado.")
+                throw new ConflictException("Cliente selecionado não corresponde ao tipo informado.")
             }
 
             if(dados.data < dataToday){
-                throw new Error("Data inválida!")
+                throw new BadRequestException("Data inválida!")
             }
 
             const cadastro = await this.sequelize.transaction(async(t)=>{
@@ -91,9 +91,6 @@ class PedidoService{
                 return {pedido:pedido}
             })
             
-
-            
-
             return cadastro
     }
     
@@ -223,7 +220,7 @@ class PedidoService{
     async deletar(pedido_id){
         const busca_pedido = await this.buscar_pedido(pedido_id)
         if(!busca_pedido){
-            throw new Error('Pedido não encontrado!')
+            throw new NotFoundException('Pedido não encontrado!')
         }
         return await busca_pedido.destroy()
     }

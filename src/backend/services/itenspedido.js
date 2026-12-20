@@ -1,5 +1,5 @@
 const {QueryTypes} = require('sequelize')
-
+const {NotFoundException} = require("../exceptions")
 class ItensPedidoService{
     constructor(modelItemPedido,sequelize){
         this.modelItemPedido = modelItemPedido
@@ -12,7 +12,7 @@ class ItensPedidoService{
             }
         })
         if(!Item){
-            throw new Error('Item do Pedido não encontrado!')
+            throw new NotFoundException('Item do Pedido não encontrado!')
         }
         return Item
     }
@@ -36,7 +36,7 @@ class ItensPedidoService{
     async editar(dados){
         let item_pedido = await this.modelItemPedido.findOne({where:{id:dados.id}})
         if(!item_pedido){
-            throw new Error('Item do Pedido não encontrado!')
+            throw new NotFoundException('Item do Pedido não encontrado!')
         }
         return await item_pedido.update({
             preco: dados.total,
@@ -114,7 +114,7 @@ class ItensPedidoService{
         dados.item = JSON.parse(dados.item)
 
         if(!dados.item.id){
-            throw new Error('Erro, Item Não Encontrado!')
+            throw new NotFoundException('Item do Pedido não encontrado!')
         }
 
         return dados

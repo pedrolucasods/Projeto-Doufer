@@ -1,5 +1,5 @@
 const {QueryTypes} = require('sequelize')
-
+const {NotFoundException,BadRequestException,ConflictException} = require("../../../exceptions")
 class MedidaPadrao {
     constructor(medidaPadraoModel,clienteService,funcionarioService,sequelize){
         this.medidaPadraoModel = medidaPadraoModel
@@ -9,109 +9,97 @@ class MedidaPadrao {
     }
 
     async cadastrar(dados) {
-        try {
-            if(dados.cliente_id) {
-                const buscaCliente = await this.clienteService.buscarCliente(dados.cliente_id)
-                const buscaMedida = await this.buscarMedidaPorClienteId(dados.cliente_id)
-                if(buscaMedida){
-                    throw new Error('Ja existe uma medida cadastrada!')
-                }
-                return this.medidaPadraoModel.create({
-                    cliente_id: dados.cliente_id,
-                    sexo:dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                })
-            }else if(dados.funcionario_id) {
-                const buscaFuncionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
-                const buscaMedida = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
-                if(buscaMedida){
-                    throw new Error('Ja existe uma medida cadastrada!')
-                }
-                return this.medidaPadraoModel.create({
-                    funcionario_id: dados.funcionario_id,
-                    sexo: dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                })
-            }else if(dados.item_medida_id) {
-                return this.medidaPadraoModel.create({
-                    item_pedido_medida_id: dados.item_medida_id,
-                    sexo: dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                },{transaction:dados.transacao})
+        if(dados.cliente_id) {
+            const buscaCliente = await this.clienteService.buscarCliente(dados.cliente_id)
+            const buscaMedida = await this.buscarMedidaPorClienteId(dados.cliente_id)
+            if(buscaMedida){
+                throw new ConflictException('Ja existe uma medida cadastrada!')
             }
-        } catch (error) {
-            throw new Error(`${error.message}`)
+            return this.medidaPadraoModel.create({
+                cliente_id: dados.cliente_id,
+                sexo:dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            })
+        }else if(dados.funcionario_id) {
+            const buscaFuncionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
+            const buscaMedida = await this.buscarMedidaPorFuncionarioId(dados.funcionario_id)
+            if(buscaMedida){
+                throw new ConflictException('Ja existe uma medida cadastrada!')
+            }
+            return this.medidaPadraoModel.create({
+                funcionario_id: dados.funcionario_id,
+                sexo: dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            })
+        }else if(dados.item_medida_id) {
+            return this.medidaPadraoModel.create({
+                item_pedido_medida_id: dados.item_medida_id,
+                sexo: dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            },{transaction:dados.transacao})
         }
 
     }
 
     async atualizar(dados){
-        try {
-            if(dados.cliente_id) {
-                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-                if(!buscaMedida || buscaMedida.cliente_id != dados.cliente_id){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    sexo:dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                })
-            
-            }else if(dados.funcionario_id){
-                const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-                if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    sexo:dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                })
-
-            }else if(dados.item_medida_id) {
-                const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
-                if(!buscaMedida){
-                    throw new Error('Medida não encontrada!')
-                }
-                return buscaMedida.update({
-                    sexo:dados.sexo,
-                    tamanho: dados.tamanho,
-                    ajuste: dados.ajuste
-                },{transaction:dados.transacao})
+        if(dados.cliente_id) {
+            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+            if(!buscaMedida || buscaMedida.cliente_id != dados.cliente_id){
+                throw new NotFoundException('Medida não encontrada!')
             }
-        } catch (error) {
-            throw new Error(`${error.message}`)
+            return buscaMedida.update({
+                sexo:dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            })
+        
+        }else if(dados.funcionario_id){
+            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+            if(!buscaMedida || !buscaMedida.funcionario_id || buscaMedida.funcionario_id!= dados.funcionario_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+            return buscaMedida.update({
+                sexo:dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            })
+
+        }else if(dados.item_medida_id) {
+            const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
+            if(!buscaMedida){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+            return buscaMedida.update({
+                sexo:dados.sexo,
+                tamanho: dados.tamanho,
+                ajuste: dados.ajuste
+            },{transaction:dados.transacao})
         }
+
     }
 
     async deletar(dados){
-        try {
-            const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
-            if(!buscaMedida){
-                throw new Error('Medida não encontrada!')
-            }
-            if(dados.cliente_id){
-                if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }else if(dados.funcionario_id){
-                if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }else if(dados.item_pedido_medida_id){
-                if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_medida_id != dados.item_pedido_medida_id){
-                    throw new Error('Medida não encontrada!')
-                }
-            }
-    
-            return await buscaMedida.destroy()
-        } catch (error) {
-            throw new Error(`${error.message}`)
+        const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
+        if(!buscaMedida){
+            throw new NotFoundException('Medida não encontrada!')
         }
+        if(dados.cliente_id){
+            if(!buscaMedida.cliente_id || buscaMedida.cliente_id != dados.cliente_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }else if(dados.funcionario_id){
+            if(!buscaMedida.funcionario_id || buscaMedida.funcionario_id != dados.funcionario_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }else if(dados.item_pedido_medida_id){
+            if(!buscaMedida.item_pedido_medida_id || buscaMedida.item_medida_id != dados.item_pedido_medida_id){
+                throw new NotFoundException('Medida não encontrada!')
+            }
+        }
+        return await buscaMedida.destroy()
     }
 
     buscarMedidaPorClienteId(cliente_id){

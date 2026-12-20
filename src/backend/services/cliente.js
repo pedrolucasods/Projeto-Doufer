@@ -1,4 +1,5 @@
 const {QueryTypes} = require('sequelize')
+const {NotFoundException, ConflictException} = require("../exceptions")
 
 class ClienteService{
     constructor(clienteModel,sequelize){
@@ -24,7 +25,7 @@ class ClienteService{
         }else{
             cliente = await this.clienteModel.findOne({where:{'id':parametro}})
             if(!cliente){
-                throw new Error('Erro, cliente não encontrado!')
+                throw new NotFoundException('Cliente não encontrado!')
             }
         }
         
@@ -33,9 +34,9 @@ class ClienteService{
 
     async cadastrar(Dados){
         if(Dados.cpf){
-            let cpfregister = await this.buscarCliente(Dados.cpf)
+            let cpfregister = await this.clienteModel.findOne({where:{'cpf':Dados.cpf}})
             if(cpfregister){
-                throw new Error('Cpf ja cadastrado!')
+                throw new ConflictException('Cpf ja cadastrado!')
             }
         }
 
@@ -47,7 +48,7 @@ class ClienteService{
                 }
             })
             if(mesma_empresa){
-                throw new Error("Empresa Já Cadastrada Com O Mesmo Nome!")
+                throw new ConflictException("Empresa Já Cadastrada Com O Mesmo Nome!")
             }
         }
         return  this.clienteModel.create({
@@ -62,7 +63,7 @@ class ClienteService{
     async editar(Dados){
         const busca_cliente = await this.buscarCliente(Dados.cliente_id)
         if(!busca_cliente){
-            throw new Error('Cliente não encontrado')
+            throw new NotFoundException('Cliente não encontrado')
         }
         let quantidade_iguais = 0
         for(let fields of Object.keys(Dados)){
@@ -71,12 +72,12 @@ class ClienteService{
             }
         }
         if(quantidade_iguais == 5){
-            throw new Error('Nada Para Alterar!')
+            return
         }
         if(Dados.cpf){
             let cpfregister = await this.buscarCliente(Dados.cpf)
             if(cpfregister && cpfregister.id != Dados.cliente_id){
-                throw new Error('Cpf ja cadastrado!')
+                throw new ConflictException('Cpf ja cadastrado!')
             }
         }
         return busca_cliente.update({
@@ -91,7 +92,7 @@ class ClienteService{
     async deletar(idcliente){
         const busca_cliente = await this.buscarCliente(idcliente)
         if(!busca_cliente){
-            throw new Error('Cliente não encontrado!')
+            throw new NotFoundException('Cliente não encontrado!')
         }
         return await busca_cliente.destroy()
     }
@@ -115,8 +116,8 @@ class ClienteService{
             plain: true
         })
         
-        if(!cliente.id){
-            throw new Error('Cliente não encontrado!')
+        if(!cliente || !cliente.id){
+            throw new NotFoundException('Cliente não encontrado!')
         }
         return cliente
     }

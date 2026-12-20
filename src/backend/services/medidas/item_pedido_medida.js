@@ -1,5 +1,5 @@
 const {QueryTypes} = require('sequelize')
-
+const {NotFoundException,BadRequestException,ConflictException} = require("../../exceptions")
 class ItemPedidoMedidaService{
     constructor(medidaPadraoHandler, medidaSobMedidaFemininaHandler, medidaSobMedidaMasculinaHandler,
         itemPedidoMedidaModel,medidaPadraoModel, sobMedidaFemininaModel, sobMedidaMasculinaModel,
@@ -26,7 +26,7 @@ class ItemPedidoMedidaService{
         }else if(dados.tipo_medida == "sob_medida" && dados.medidas[0].sexo == "masculino"){
             return this.medidaSobMedidaMasculinaHandler
         }else{
-            throw new Error("Tipo de Medida Inválida!")
+            throw new BadRequestException("Tipo de Medida Inválida!")
         }
         
     }
@@ -41,7 +41,7 @@ class ItemPedidoMedidaService{
             delete dados.sexo
             return [this.model_sob_masculina,dados,"medida_sob_medidas_masculinas"]
         }else{
-            throw new Error("Tipo Inválido de Medida")
+            throw new BadRequestException("Tipo Inválido de Medida")
         }
     }
 
@@ -112,66 +112,61 @@ class ItemPedidoMedidaService{
     }
 
     async cadastrar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            const dadosQuantidade = parseInt(dados.quantidade)
-            const itemPedido = await this.itemPedidoService.buscaritem(dados.item_pedido_id)
+        const handler = this.obterHandler(dados)
+        const dadosQuantidade = parseInt(dados.quantidade)
+        const itemPedido = await this.itemPedidoService.buscaritem(dados.item_pedido_id)
 
-            // validação da quantidade
-            const total = itemPedido.quantidade
-            const totalItemMedida = await this.somar_quantidadeMedida_registrada(dados.item_pedido_id)
-            if(dadosQuantidade>total || ((totalItemMedida+dadosQuantidade)>total) || dadosQuantidade<1 || isNaN(dadosQuantidade)){
-                throw new Error('Quantidade inválida!')
-                
-            }
+        // validação da quantidade
+        const total = itemPedido.quantidade
+        const totalItemMedida = await this.somar_quantidadeMedida_registrada(dados.item_pedido_id)
+        if(dadosQuantidade>total || ((totalItemMedida+dadosQuantidade)>total) || dadosQuantidade<1 || isNaN(dadosQuantidade)){
+            throw new ConflictException('Quantidade inválida!')
+            
+        }
 
-            const campos_dados = Object.keys(dados)
-            if(campos_dados.includes("funcionario_id")){
-                const cadastro = await this.sequelize.transaction(async(t)=>{
-                    const item_medida = await this.itemPedidoMedidaModel.create({
-                        item_pedido_id:dados.item_pedido_id,
-                        tipo_medida:dados.tipo_medida,
-                        quantidade:dadosQuantidade
-                    },{transaction:t})
+        const campos_dados = Object.keys(dados)
+        if(campos_dados.includes("funcionario_id")){
+            const cadastro = await this.sequelize.transaction(async(t)=>{
+                const item_medida = await this.itemPedidoMedidaModel.create({
+                    item_pedido_id:dados.item_pedido_id,
+                    tipo_medida:dados.tipo_medida,
+                    quantidade:dadosQuantidade
+                },{transaction:t})
 
-                    const pedido = await this.pedidoService.buscar_pedido(itemPedido.id_pedido)
-                    dados.cliente_id = pedido.cliente_id
-                    dados.item_pedido_medida_id = item_medida.id
-                    dados.transacao = t
-                    const cadastro_medida = await this.itemPedidoMedidaFuncionarioService.cadastrar(dados)
-                    return {medida:item_medida}
-                })
-                return cadastro
-            }
+                const pedido = await this.pedidoService.buscar_pedido(itemPedido.id_pedido)
+                dados.cliente_id = pedido.cliente_id
+                dados.item_pedido_medida_id = item_medida.id
+                dados.transacao = t
+                const cadastro_medida = await this.itemPedidoMedidaFuncionarioService.cadastrar(dados)
+                return {medida:item_medida}
+            })
+            return cadastro
+        }
 
-            let medida = {}
-            medida = dados.medidas[0]
-            const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(dados.item_pedido_id,medida,dados.tipo_medida)
-            let valorbool = item_com_mesma_medida?'1':null
-            if(valorbool){
-                const quantidade_Antiga = parseInt(item_com_mesma_medida.quantidade)
-                let novaquantidade = dadosQuantidade+quantidade_Antiga
-                let updateQuantidade = await this.editar_quantidade(novaquantidade,item_com_mesma_medida.id)
-                return updateQuantidade
-            }else{
-                // cadastro do item pedido medida
-                const cadastro = await this.sequelize.transaction(async(t)=>{
-                    const item_medida = await this.itemPedidoMedidaModel.create({
-                        item_pedido_id:dados.item_pedido_id,
-                        tipo_medida:dados.tipo_medida,
-                        quantidade:dadosQuantidade
-                    },{transaction:t})
+        let medida = {}
+        medida = dados.medidas[0]
+        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(dados.item_pedido_id,medida,dados.tipo_medida)
+        let valorbool = item_com_mesma_medida?'1':null
+        if(valorbool){
+            const quantidade_Antiga = parseInt(item_com_mesma_medida.quantidade)
+            let novaquantidade = dadosQuantidade+quantidade_Antiga
+            let updateQuantidade = await this.editar_quantidade(novaquantidade,item_com_mesma_medida.id)
+            return updateQuantidade
+        }else{
+            // cadastro do item pedido medida
+            const cadastro = await this.sequelize.transaction(async(t)=>{
+                const item_medida = await this.itemPedidoMedidaModel.create({
+                    item_pedido_id:dados.item_pedido_id,
+                    tipo_medida:dados.tipo_medida,
+                    quantidade:dadosQuantidade
+                },{transaction:t})
 
-                    medida.item_medida_id = item_medida.id
-                    medida.transacao = t
-                    const cadastro_medida = await handler.cadastrar(medida)
-                    return {medida:item_medida}
-                })
-                return cadastro
-            }
-
-        } catch (error) {
-            throw new Error(`${error.message}`)
+                medida.item_medida_id = item_medida.id
+                medida.transacao = t
+                const cadastro_medida = await handler.cadastrar(medida)
+                return {medida:item_medida}
+            })
+            return cadastro
         }
     }
 
@@ -237,68 +232,63 @@ class ItemPedidoMedidaService{
     }
 
     async atualizar(dados){
-        try {
-            const handler = this.obterHandler(dados)
-            const dadosQuantidade = parseInt(dados.quantidade)
-            const vinculo_medida = await this.buscar(dados.item_pedido_medida_id)
-            if(!vinculo_medida){
-                throw new Error('Falha ao encontrar Medida!')
-            }
-            if(vinculo_medida.tipo_medida != dados.tipo_medida){
-                throw new Error('Tipo De Medida Inválido!')
-            }
-            const itemPedido = await this.itemPedidoService.buscaritem(vinculo_medida.item_pedido_id)
+        const handler = this.obterHandler(dados)
+        const dadosQuantidade = parseInt(dados.quantidade)
+        const vinculo_medida = await this.buscar(dados.item_pedido_medida_id)
+        if(!vinculo_medida){
+            throw new NotFoundException('Falha ao encontrar Medida!')
+        }
+        if(vinculo_medida.tipo_medida != dados.tipo_medida){
+            throw new BadRequestException('Tipo De Medida Inválido!')
+        }
+        const itemPedido = await this.itemPedidoService.buscaritem(vinculo_medida.item_pedido_id)
 
-            // validação da quantidade
-            const total = itemPedido.quantidade
-            const totalItemMedida = (await this.somar_quantidadeMedida_registrada(vinculo_medida.item_pedido_id)) - parseInt(vinculo_medida.quantidade)
-            if(dadosQuantidade>total || ((totalItemMedida+dadosQuantidade)>total) || dadosQuantidade<1 || isNaN(dadosQuantidade)){
-                throw new Error('Quantidade inválida!')
+        // validação da quantidade
+        const total = itemPedido.quantidade
+        const totalItemMedida = (await this.somar_quantidadeMedida_registrada(vinculo_medida.item_pedido_id)) - parseInt(vinculo_medida.quantidade)
+        if(dadosQuantidade>total || ((totalItemMedida+dadosQuantidade)>total) || dadosQuantidade<1 || isNaN(dadosQuantidade)){
+            throw new ConflictException('Quantidade inválida!')
+        }
+
+        const busca_medida = await handler.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,vinculo_medida.id)
+        if(!busca_medida){
+            throw new NotFoundException('Medida Não Encontrada!')
+        }
+        let medida = {}
+        medida = dados.medidas[0]
+
+        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(vinculo_medida.item_pedido_id,medida,dados.tipo_medida)
+        let valorbool = item_com_mesma_medida?'1':null
+        if(valorbool){
+            let novaquantidade = dadosQuantidade
+            if(item_com_mesma_medida.id != vinculo_medida.id){
+                await this.deletar(vinculo_medida.id)
+                const quantidade_Antiga = parseInt(item_com_mesma_medida.quantidade)
+                novaquantidade=dadosQuantidade+quantidade_Antiga
             }
+            let updateQuantidade = await this.editar_quantidade(novaquantidade,item_com_mesma_medida.id)
+            return updateQuantidade
+        }else{
+            // cadastro do item pedido medida
+            const atualizacao = await this.sequelize.transaction(async(t)=>{
+                await vinculo_medida.update({
+                    quantidade:dadosQuantidade
+                },{transaction:t})
 
-            const busca_medida = await handler.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,vinculo_medida.id)
-            if(!busca_medida){
-                throw new Error('Medida Não Encontrada!')
-            }
-            let medida = {}
-            medida = dados.medidas[0]
-
-            const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(vinculo_medida.item_pedido_id,medida,dados.tipo_medida)
-            let valorbool = item_com_mesma_medida?'1':null
-            if(valorbool){
-                let novaquantidade = dadosQuantidade
-                if(item_com_mesma_medida.id != vinculo_medida.id){
-                    await this.deletar(vinculo_medida.id)
-                    const quantidade_Antiga = parseInt(item_com_mesma_medida.quantidade)
-                    novaquantidade=dadosQuantidade+quantidade_Antiga
-                }
-                let updateQuantidade = await this.editar_quantidade(novaquantidade,item_com_mesma_medida.id)
-                return updateQuantidade
-            }else{
-                // cadastro do item pedido medida
-                const atualizacao = await this.sequelize.transaction(async(t)=>{
-                    await vinculo_medida.update({
-                        quantidade:dadosQuantidade
-                    },{transaction:t})
-
-                    medida.medida_id = dados.medida_id
-                    medida.transacao = t
-                    medida.item_medida_id = vinculo_medida.id
-                    const atualizar_medida = await handler.atualizar(medida)
-                    return {medida:vinculo_medida}
-                })
-                return atualizacao
-            }
-
-        } catch (error) {
-            throw new Error(`${error.message}`)
+                medida.medida_id = dados.medida_id
+                medida.transacao = t
+                medida.item_medida_id = vinculo_medida.id
+                const atualizar_medida = await handler.atualizar(medida)
+                return {medida:vinculo_medida}
+            })
+            return atualizacao
         }
     }
 
     async deletar(id){
         const vinculo_medida = await this.itemPedidoMedidaModel.findOne({where:{id:id}})
         if(!vinculo_medida){
-            throw new Error('Vinculo Não encontrado!')
+            throw new NotFoundException('Vinculo Não encontrado!')
         }
         return await vinculo_medida.destroy()
     }

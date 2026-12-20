@@ -48,6 +48,10 @@ app.use('/icons', express.static(path.join(__dirname, '../../node_modules/bootst
 const routes = require('./routes/routes')
 app.use(routes)
 
+app.use((req,res)=>{
+    res.status(404).render('404',{stylesheet:'404.css',url: req.originalUrl})
+})
+
 // Exporta tanto o app quanto a função para startar o servidor
 function startServer(port = process.env.PORT) {
     db.authenticate().then(function () {
