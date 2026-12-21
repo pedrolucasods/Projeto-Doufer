@@ -21,7 +21,9 @@ class PedidoController{
                 
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao trazer ao exibir os pedidos: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/')
         }
     }
 
@@ -31,11 +33,11 @@ class PedidoController{
             let tipoCliente = req.query.tipo
             const validar_dados = this.formCadastroTipoClienteSchema.safeParse(tipoCliente)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro => erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,'/pedidos')
             }
             let clientes = await this.clienteService.listarClientesPorTipo(tipoCliente)
             return res.render('addpedido',{
@@ -48,7 +50,9 @@ class PedidoController{
                 msg: req.query.msg || null})
 
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/pedidos')
         }
     }
 
@@ -58,18 +62,19 @@ class PedidoController{
             const pedidoBody = req.body
             const validar_dados = this.cadastroPedidoSchema.safeParse(pedidoBody)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro => erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/pedidos/cadastrarPedido?tipo=${pedidoBody.tipo_cliente}`)
             }
             let pedido = await this.pedidoService.cadastrar(req.body)
-                return res.json({
-                "msg":"Pedido Adicionado!"
-            }) 
+            req.flash('success', 'Pedido cadastrado!')
+            return res.redirect(303,'/pedidos')
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/pedidos/cadastrarPedido?tipo=${req.body.tipo_cliente}`)
         }
     }
 
@@ -77,35 +82,41 @@ class PedidoController{
     async formEditarPedido(req,res){
         try {
             const dados = await this.pedidoService.editar_pedido_dados(req.params.id)
-            const returnUrl = req.params.clienteId
-                ? `/pedidos/PedidosCliente/${req.params.clienteId}`
-                : '/pedidos'
-
             return res.render('editarPedido', {
                 stylesheet: 'editarPedido.css',
                 script: 'editarpedido.js',
                 dados,
-                returnUrl,
                 error: req.query.error || null,
                 msg: req.query.msg || null
             })
 
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao editar pedido: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/pedidos')
         }
     }
 
     // editar pedido
     async editarPedido(req,res){
         try {
-            if (req.body) {
-                let pedido = await this.pedidoService.editarPedido(req.body,req.params.id)
-                return res.json({
-                    'msg':'Pedido editado!'
-                })
+            const pedidoBody = req.body
+            const pedidoId = req.params.id
+            const validar_dados = this.editarPedidoSchema.safeParse(pedidoBody)
+            if(!validar_dados.success){
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/pedidos/editar/${pedidoId}`)
             }
+            let pedido = await this.pedidoService.editarPedido(pedidoBody,pedidoId)
+            req.flash('success', 'Pedido editado!')
+            return res.redirect(303,'/pedidos')
         } catch (error) {
-            return res.status(error.statusCode || 500).json({'Erro':`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/pedidos/editar/${req.params.id}`)
         }
     }
 
@@ -113,12 +124,12 @@ class PedidoController{
         try {
             const PedidoId = req.params.id
             await this.pedidoService.deletar(PedidoId)
-            return res.json({
-                "msg":"Pedido Deletado!"
-            }) 
+            req.flash('success', 'Pedido deletado!')
+            return res.redirect(303,'/pedidos')
         } catch (error) {
-            console.log(error)
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/pedidos`)
         }
     }
 
@@ -131,21 +142,24 @@ class PedidoController{
                 dados: pedidos
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao listar os pedidos do cliente: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/clientes/detalhes/${req.params.id}`)
         }
     }
 
     async detalhesPedido(req,res){
         try {
             const dados = await this.pedidoService.detalhes(req.params.id)
-            
             return res.render('detalhes-pedido', {
-                    script:'detalhes-pedido.js',
-                    stylesheet:'detalhes-pedido.css',
-                    dados
-                })
+                script:'detalhes-pedido.js',
+                stylesheet:'detalhes-pedido.css',
+                dados
+            })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao exibir os detalhes do pedido!: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/pedidos`)
         }
     }
 }

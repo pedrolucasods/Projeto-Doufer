@@ -300,21 +300,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 })
 
 async function editarPedido(pedido, pedidoId) {
-    try {
-        const response = await fetch(`/pedidos/${pedidoId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': "application/json"
-            },
-            body: JSON.stringify(pedido)
-        })
-        const data = await response.json()
-        if (!response.ok) {
-            throw new Error(data.erro)
-        }
-        window.location.href = `/pedidos?msg=${encodeURIComponent(data.msg)}`
-    } catch (error) {
-        window.location.href = `${window.location.pathname}?error=${encodeURIComponent(error.message || error)}`
+    const response = await fetch(`/pedidos/${pedidoId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': "application/json",
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(pedido)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 

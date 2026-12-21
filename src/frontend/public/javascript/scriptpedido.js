@@ -89,22 +89,16 @@ function deletarPedido(id){
 }
 
 async function confirmarExclusao(){
-    try {
-        document.getElementById('modalConfirm').style.display = 'none'
-        const response = await fetch(`/pedidos/${idDeletarPedido}`,{
-            method: 'DELETE',
-            headers:{
-                'Content-Type':'application/json'
-            }
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
+    document.getElementById('modalConfirm').style.display = 'none'
+    const response = await fetch(`/pedidos/${idDeletarPedido}`,{
+        method: 'DELETE',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
         }
-        window.location.href = `/pedidos?msg=${data.msg}`
-    } catch (error) {
-        console.log(error)
-        window.location.href = `/pedidos?error=${error}`
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
     
 }

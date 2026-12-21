@@ -3,18 +3,29 @@
 		<i class="fas fa-home"></i>
 	</a>
 
-	{{#if msg}}
-		<div id="msg" class="alert alert-success alert-dismissible fade show order-alert" role="alert">
-			<i class="bi bi-check-circle-fill"></i><span>{{msg}}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+	<div class="position-fixed top-0 end-0 me-5 m-3 d-flex flex-column gap-2" style="z-index: 1080;">
+		{{#if messages.success}}
+		<div id="msg" class="d-flex gap-3 alert alert-success alert-dismissible fade show mb-0">
+			<i class="bi bi-check-square-fill text-success"></i>
+			<div>
+				{{#each messages.success}}
+					<p class="fw-bold mb-0">{{this}}</p>
+				{{/each}}
+			</div>
 		</div>
-	{{/if}}
-	{{#if error}}
-		<div id="errordiv" class="alert alert-danger alert-dismissible fade show order-alert" role="alert">
-			<i class="bi bi-exclamation-circle-fill"></i><span>{{error}}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+		{{/if}}
+
+		{{#if messages.error}}
+		<div id="errordiv" class="d-flex gap-3 alert alert-danger alert-dismissible fade show mb-0">
+			<i class="bi bi-x-square-fill text-danger"></i>
+			<div>
+			{{#each messages.error}}
+				<p class="fw-bold mb-0">- {{this}}</p>
+			{{/each}}
+			</div>
 		</div>
-	{{/if}}
+		{{/if}}
+	</div>
 
 	<div id="container">
 		<div id="pedidos-wrapper">

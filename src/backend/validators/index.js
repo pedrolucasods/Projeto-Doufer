@@ -2,7 +2,9 @@ const { cadastroClienteSchema } = require('./schemas/clientes/cadastro_cliente.s
 const { atualizarClienteSchema } = require('./schemas/clientes/editar_cliente.schema')
 const { cadastroFuncionarioSchema } = require('./schemas/funcionario/cadastro_funcionario.schema')
 const { atualizarFuncionarioSchema } = require('./schemas/funcionario/atualizar_funcionario.schema')
+
 const { cadastroPedidoSchema } = require('./schemas/pedidos/cadastro_pedido.schema')
+const { editarPedidoSchema } = require("./schemas/pedidos/editar_pedido.schema")
 const { formCadastroTipoClienteSchema } = require('./schemas/pedidos/form_cadastro_tipo_cliente.schema')
 
 const { cadastroMedidaClienteSchema } = require('./schemas/medidas/cliente/cadastro_medida_cliente.schema')
@@ -22,6 +24,7 @@ module.exports = {
     cadastroFuncionarioSchema,
     atualizarFuncionarioSchema,
     cadastroPedidoSchema,
+    editarPedidoSchema,
     formCadastroTipoClienteSchema,
     cadastroMedidaClienteSchema,
     atualizarMedidaClienteSchema,
