@@ -217,32 +217,41 @@ function liberar_nome_da_empresa_select(selecttipo, inputempresa, checkbox, pemp
 }
 
 async function editarCliente(formData,clienteId){
-    try {
-        const Dados = {
-            nome : formData.namecliente,
-            nome_empresa : formData.empresacliente,
-            telefone : formData.telefonecliente,
-            cpf : formData.cpfcliente,
-            tipo_cliente : formData.tipo_cliente
-        }
+    const Dados = {
+        nome : formData.namecliente,
+        nome_empresa : formData.empresacliente,
+        telefone : formData.telefonecliente,
+        cpf : formData.cpfcliente,
+        tipo_cliente : formData.tipo_cliente
+    }
 
-        const response = await fetch(`/clientes/${clienteId}`,{
-            method: 'PUT',
-            headers:{
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(Dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/clientes?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/clientes/editar/${clienteId}?error=${error}`
+    const response = await fetch(`/clientes/${clienteId}`,{
+        method: 'PUT',
+        headers:{
+            "Content-Type": "application/json",
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(Dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
 function voltar(){
     window.location.href = '/clientes'
 }
+
+setTimeout(() =>{
+    const msg = document.getElementById('msg')
+    msg.classList.add("fade")
+    msg.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)
+
+setTimeout(() =>{
+    const diverro = document.getElementById('errordiv')
+    diverro.classList.add("fade")
+    diverro.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)

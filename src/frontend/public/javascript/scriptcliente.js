@@ -82,22 +82,18 @@ function deletarCliente(id) {
 }
 
 async function confirmarExclusao() {
-    try {
-        document.getElementById('modalConfirm').style.display = 'none';
+    document.getElementById('modalConfirm').style.display = 'none';
 
-        const response = await fetch(`/clientes/${idClienteParaExcluir}`, {
-            method: 'DELETE'
-        })
-        idClienteParaExcluir = null;
-        const data = await response.json()
-        if (!response.ok) {
-            throw new Error(data.erro)
+    const response = await fetch(`/clientes/${idClienteParaExcluir}`, {
+        method: 'DELETE',
+        headers:{
+            'X-Requested-With': 'XMLHttpRequest'
         }
-        window.location.href = `/clientes?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/clientes?error=${error}`
+    })
+    idClienteParaExcluir = null;
+    if(response.redirected){
+        window.location.assign(response.url)
     }
-
 }
 
 function fecharModal() {

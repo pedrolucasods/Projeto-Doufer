@@ -19,7 +19,9 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao listar os clientes: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/')
         }
     }
 
@@ -29,19 +31,20 @@ class ClienteController{
             const Dados =  req.body
             const validar_dados = this.cadastroClienteSchema.safeParse(Dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro => erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,'/clientes/cadastro')
             }
             await this.clienteService.cadastrar(Dados)
-            return res.json({
-                "msg":"Cliente cadastrado!"
-            }) 
+            req.flash('success', 'Cliente cadastrado!')
+            return res.redirect(303,'/clientes')
         
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes/cadastro')
         }
     }
 
@@ -52,19 +55,20 @@ class ClienteController{
             Dados.cliente_id = req.params.id
             const validar_dados = this.atualizarClienteSchema.safeParse(Dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/clientes/editar/${Dados.cliente_id}/`)
             }
             
             await this.clienteService.editar(Dados)
-            return res.json({
-                "msg":"Cliente editado!"
-            }) 
+            req.flash('success', 'Cliente atualizado!')
+            return res.redirect(303,'/clientes')
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/clientes/editar/${req.params.id}/`)
         }
     }
 
@@ -73,11 +77,12 @@ class ClienteController{
         try {
             const idcliente = req.params.id
             await this.clienteService.deletar(idcliente)
-            return res.json({
-                "msg":"Cliente deletado!"
-            }) 
+            req.flash('success', 'Cliente Deletado!')
+            return res.redirect(303,'/clientes')
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
@@ -94,7 +99,9 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao carregar o formulario de cadastro: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
@@ -112,7 +119,9 @@ class ClienteController{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(error.statusCode || 500).send(`Erro ao carregar ao editar cliente: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
@@ -129,7 +138,9 @@ class ClienteController{
             })
 
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`Erro ao carregar os dados do cliente: ${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
