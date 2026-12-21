@@ -1,8 +1,9 @@
 class PedidoController{
-    constructor(pedidoService,clienteService,cadastroPedidoSchema,formCadastroTipoClienteSchema){
+    constructor(pedidoService,clienteService,cadastroPedidoSchema,editarPedidoSchema,formCadastroTipoClienteSchema){
         this.pedidoService = pedidoService
         this.clienteService = clienteService
         this.cadastroPedidoSchema = cadastroPedidoSchema
+        this.editarPedidoSchema = editarPedidoSchema
         this.formCadastroTipoClienteSchema = formCadastroTipoClienteSchema
     }
     // listar Pedidos
