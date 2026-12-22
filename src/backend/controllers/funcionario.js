@@ -17,19 +17,20 @@ class FuncionarioController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.redirect(`/clientes?error=${error.message}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/clientes/detalhes/${req.params.id}`)
         }
     }
 
     async buscar_funcionario(req,res){
         try {
             const funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(req.params.id)
-            if(!funcionario){
-                throw new Error("Funcionario Não Encontrado!")
-            }
             return res.send(funcionario)
         } catch (error) {
-            return res.redirect(`/funcionarios?error=${error.message}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -44,7 +45,9 @@ class FuncionarioController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/funcionarios/empresa/${req.params.id}`)
         }
     }
 
@@ -54,18 +57,19 @@ class FuncionarioController{
             dados.telefone = dados.telefone.replace(/\D/g, "")
             const validar_dados = this.cadastroFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro=> erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/funcionarios/empresa/${dados.cliente_id}/cadastro`)
             }
             const cadastro = await this.funcionarioService.cadastrar(dados)
-            return res.json({
-                "msg":`Funcionario Cadastrado Com Sucesso!`
-            })
+            req.flash('success', 'Funcionário cadastrado!')
+            return res.redirect(303,`/funcionarios/empresa/${dados.cliente_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/funcionarios/empresa/${req.body.cliente_id}/cadastro`)
         }
         
     }
@@ -81,36 +85,46 @@ class FuncionarioController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
     async atualizar(req,res){
         try {
             const dados = req.body
+            dados.telefone = dados.telefone.replace(/\D/g, "")
+            const cliente_id = dados.cliente_id
+            delete dados.cliente_id
             const validar_dados = this.atualizarFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    mensagens: validar_dados.error.issues.map(
-                        erro => erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/funcionarios/${cliente_id}/atualizar/${req.body.funcionario_id}`)
             }
             const atualizar = await this.funcionarioService.atualizar(dados)
-            return res.json({
-                "msg":`${atualizar.nome} foi Atualizado!`
-            })
+            req.flash('success', 'Funcionário cadastrado!')
+            return res.redirect(303,`/funcionarios/empresa/${cliente_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/funcionarios/${req.body.client_id}/atualizar/${req.body.funcionario_id}`)
+            
         }
     }
 
     async deletar(req,res){
         try {
-            const deletar = await this.funcionarioService.deletar(req.params.id)
-            return res.json({"msg":"Funcionario Deletado!"})
+            const deletarFuncionario = await this.funcionarioService.deletar(req.params.id)
+            req.flash('success', 'Funcionário deletado!')
+            return res.redirect(303,req.rotaAnterior)
         } catch (error) {
-            return res.redirect(`/funcionarios?error=${error.message}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 }

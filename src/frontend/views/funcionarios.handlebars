@@ -4,19 +4,29 @@
 </button>
 
 <!-- Mensagens de Alerta (Toast) -->
-{{#if msg}}
-<div id="msg" class="d-flex gap-3 alert alert-success alert-dismissible fade show position-fixed">
-    <i class="bi bi-check-square-fill text-success"></i>
-    <p class="fw-bold mb-0">{{msg}}</p>
-</div>
-{{/if}}
+<div class="position-fixed top-0 end-0 me-5 m-3 d-flex flex-column gap-2" style="z-index: 1080;">
+    {{#if messages.success}}
+    <div id="msg" class="d-flex gap-3 alert alert-success alert-dismissible fade show mb-0">
+        <i class="bi bi-check-square-fill text-success"></i>
+        <div>
+            {{#each messages.success}}
+                <p class="fw-bold mb-0">{{this}}</p>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
 
-{{#if error}}
-<div id="errordiv" class="d-flex gap-3 alert alert-danger alert-dismissible fade show position-fixed">
-    <i class="bi bi-x-square-fill text-danger"></i>
-    <p class="fw-bold mb-0">{{error}}</p>
+    {{#if messages.error}}
+    <div id="errordiv" class="d-flex gap-3 alert alert-danger alert-dismissible fade show mb-0">
+        <i class="bi bi-x-square-fill text-danger"></i>
+        <div>
+        {{#each messages.error}}
+            <p class="fw-bold mb-0">- {{this}}</p>
+        {{/each}}
+        </div>
+    </div>
+    {{/if}}
 </div>
-{{/if}}
 
 <div class="page-layout">
     <div id="container-funcionarios">
@@ -39,7 +49,7 @@
                     <input type="text" id="search-funcionario" class="search-funcionario-input" placeholder="Pesquisar por nome ou ID">
                 </div>
 
-                <button class="btn btn-primary btn-add-funcionario" onclick="cadastrarFuncionario()">
+                <button class="btn btn-primary btn-add-funcionario" onclick="adicionrFuncionario({{cliente_id}})">
                     <i class="fas fa-user-plus"></i> Novo Funcionário
                 </button>
             </div>
@@ -112,7 +122,7 @@
                     </div>
                     <h3>Nenhum funcionário cadastrado</h3>
                     <p>Esta empresa ainda não possui colaboradores vinculados.</p>
-                    <button id="btnAddFuncionario" class="btn btn-primary">
+                    <button class="btn btn-primary" onclick="adicionrFuncionario({{cliente_id}})">
                         <i class="fas fa-plus"></i> Cadastrar Primeiro Funcionário
                     </button>
                 </div>
