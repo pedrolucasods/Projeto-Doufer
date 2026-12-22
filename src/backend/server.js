@@ -21,6 +21,8 @@ app.use(session({
 app.use(flash())
 app.use(require('./middlewares/flashMessages'))
 
+app.use(require('./middlewares/trackHistory'))
+
 // puxando a associação
 const association = require('./associations/associations')
 
