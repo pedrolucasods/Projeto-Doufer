@@ -37,53 +37,42 @@ form.addEventListener('submit', async function (e) {
             tipo_medida:"sob_medida",
             medidas:[Medidas]
         }
-        atualizarMedida(dados,clienteId)
+        atualizarMedida(dados)
     }
 
 })
 
 async function deletarMedidaSobMedida(medidaId, clienteId) {
-    try {
-        const dados = {
-            tipo_medida:"sob_medida",
-            medida_id:medidaId,
-            cliente_id:clienteId,
-            medidas:[{sexo:"masculino"}]
-        }
-        const response = await fetch(`/medidas/clientes`,{
-            method:"DELETE",
-            headers:{
-                'Content-Type':'application/json'
-            },
-            body:JSON.stringify(dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
-     } catch (error) {
-        const erro = error
-        window.location.href= `/medidas/clientes/listar/${clienteId}?error=${erro}`
-     }
+    const dados = {
+        tipo_medida:"sob_medida",
+        medida_id:medidaId,
+        cliente_id:clienteId,
+        medidas:[{sexo:"masculino"}]
+    }
+    const response = await fetch(`/medidas/clientes`,{
+        method:"DELETE",
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body:JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
 }
 
-async function atualizarMedida(dados,clienteId){
-    try {
-        const response = await fetch('/medidas/clientes',{
-            method:'PUT',
-            headers:{
-                'Content-Type':'application/json'
-            },
-            body: JSON.stringify(dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/medidas/clientes/${clienteId}/${dados.medidas[0].medida_id}/sob/masculina?error=${error}`
+async function atualizarMedida(dados){
+    const response = await fetch('/medidas/clientes',{
+        method:'PUT',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
