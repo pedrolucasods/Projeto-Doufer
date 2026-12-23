@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const tipo_cliente = document.getElementById('tipo_cliente').value
         const pedido = {
             tipo_cliente:tipo_cliente,
-            clienteId: document.getElementById('selectcliente').value,
+            clienteId: +document.getElementById('selectcliente').value,
             data: document.querySelector('input[type="date"]').value,
             itens: itens
         }
@@ -236,24 +236,16 @@ document.addEventListener("DOMContentLoaded", () => {
 })
 
 async function cadastrarPedido(pedido){
-    try {
-        console.log(pedido)
-        const response = await fetch('/pedidos',{
-            method : 'POST',
-            headers:{
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(pedido)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            console.log(data.erro)
-            throw new Error(data.erro)
-        }
-        window.location.href = `/pedidos?msg=${data.msg}`
-    } catch (error) {
-        const erro = error
-        window.location.href = `/pedidos/cadastrarPedido?tipo=${pedido.tipo_cliente}&error=${erro}`
+    const response = await fetch('/pedidos',{
+        method : 'POST',
+        headers:{
+        "Content-Type": "application/json",
+        'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(pedido)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 

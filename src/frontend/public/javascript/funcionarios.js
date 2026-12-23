@@ -35,16 +35,15 @@ function aplicarFiltroFuncionarios() {
     emptyState.style.display = encontrados > 0 ? 'none' : 'flex'
 }
 
-const btnAddFuncionario = document.getElementById("btnAddFuncionario")
-btnAddFuncionario.addEventListener("click",()=>{
-    console.log("ola")
+
+function adicionrFuncionario(clienteId){
     window.location.href = `/funcionarios/empresa/${clienteId}/cadastro`
-})
+}
 
 
 const btneditar = document.getElementById("btn-editar")
 btneditar.addEventListener("click",()=>{
-    window.location.href = `/funcionarios/atualizar/${clienteId}`
+    window.location.href = `/funcionarios/atualizar/${funcionarioId}`
 })
 
 function abrirModalExcluir(id = null, nome = ''){
@@ -62,17 +61,14 @@ function abrirModalExcluir(id = null, nome = ''){
 }
 
 async function confirmarExclusao(){
-    try {
-        const response = await fetch(`/funcionarios/${funcionarioId}`, {
-            method: 'DELETE'
-        })
-        const data = await response.json()
-        if (!response.ok) {
-            throw new Error(data.erro)
+    const response = await fetch(`/funcionarios/${funcionarioId}`, {
+        method: 'DELETE',
+        headers:{
+            'X-Requested-With': 'XMLHttpRequest'
         }
-        window.location.href = `/funcionarios/empresa/${clienteId}?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/funcionarios/empresa/${clienteId}?error=${error.msg}`
+    })
+    if(response.redirected) {
+        window.location.assign(response.url)
     }
 }
 

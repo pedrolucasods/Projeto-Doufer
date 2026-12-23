@@ -34,7 +34,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -48,7 +50,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -62,7 +66,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -80,7 +86,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -98,7 +106,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -116,7 +126,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -125,19 +137,20 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.cadastroMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro => erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,req.rotaAnterior)
             }
-            const cadastroMedidas = await this.clienteMedidaService.cadastrar_medidas(dados)
-            if(!cadastroMedidas){
-                throw new Error(`Falha ao cadastrar medida!`)
-            }
-            return res.json({'msg':'Medida Cadastrada com sucesso!'})
+            await this.clienteMedidaService.cadastrar_medidas(dados)
+            req.flash('success', 'Medidas cadastradas!')
+            return res.redirect(303,`/medidas/clientes/listar/${dados.medidas[0].cliente_id}`)
+
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -146,19 +159,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.atualizarMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,req.rotaAnterior)
             }
-            const atualizarMedidas = await this.clienteMedidaService.atualizar(dados)
-            if(!atualizarMedidas){
-                throw new Error(`Falha ao cadastrar medida!`)
-            }
-            return res.json({'msg':'Medida atualizada com sucesso!'})
+            await this.clienteMedidaService.atualizar(dados)
+            req.flash('success', 'Medidas atualizadas!')
+            return res.redirect(303,`/medidas/clientes/listar/${dados.medidas[0].cliente_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -167,16 +180,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.deletarMedidaClienteSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
-                })
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,req.rotaAnterior)
             }
-            const deletarMedida = await this.clienteMedidaService.deletar(dados)
-            return res.json({'msg':'Medida deletada com sucesso!'})
+            await this.clienteMedidaService.deletar(dados)
+            req.flash('success', 'Medida deletada com sucesso!')
+            return res.redirect(303,`/medidas/clientes/listar/${dados.cliente_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -192,7 +208,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -208,7 +226,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -224,7 +244,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -241,7 +263,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -257,7 +281,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -273,7 +299,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -289,7 +317,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -305,7 +335,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -321,7 +353,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -330,16 +364,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.cadastroMedidaItemPedidoSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
                 })
+                return res.redirect(303,req.rotaAnterior)
             }
-            const cadastro = await this.itemPedidoMedidaService.cadastrar(dados)
-            return res.json({"msg":"Cadastro com sucesso!"})
+            await this.itemPedidoMedidaService.cadastrar(dados)
+            req.flash('success', 'Medidas cadastradas!')
+            return res.redirect(303,`/medidas/itens-pedidos/${dados.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${dados.medidas[0].sexo}`}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -348,16 +385,20 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.atualizarMedidaItemPedidoSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error:validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
                 })
+                return res.redirect(303,req.rotaAnterior)
             }
-            const atualizar = await this.itemPedidoMedidaService.atualizar(dados)
-            return res.json({"msg":"Medida Atualizada Com Sucesso!"})
+            const vinculoMedida = await this.itemPedidoMedidaService.buscar(dados.item_pedido_medida_id)
+            await this.itemPedidoMedidaService.atualizar(dados)
+            req.flash('success', 'Medidas atualizadas!')
+            return res.redirect(303,`/medidas/itens-pedidos/${vinculoMedida.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${dados.medidas[0].sexo}`}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -366,16 +407,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.cadastroMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
                 })
+                return res.redirect(303,req.rotaAnterior)
             }
-            const cadastro = await this.funcionarioMedidaService.cadastrar(dados)
-            return res.json({"msg":"Cadastro com sucesso!"})
+            await this.funcionarioMedidaService.cadastrar(dados)
+            req.flash('success', 'Medidas cadastradas!')
+            return res.redirect(303,`/medidas/funcionarios/listar/${dados.medidas[0].funcionario_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -384,16 +428,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.atualizarMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
                 })
+                return res.redirect(303,req.rotaAnterior)
             }
-            const atualizar = await this.funcionarioMedidaService.atualizar(dados)
-            return res.json({"msg":"Medida Atualizada Com Sucesso!"})
+            await this.funcionarioMedidaService.atualizar(dados)
+            req.flash('success', 'Medidas atualizadas!')
+            return res.redirect(303,`/medidas/funcionarios/listar/${dados.medidas[0].funcionario_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -402,16 +449,19 @@ class MedidaController{
             const dados = req.body
             const validar_dados = this.deletarMedidaFuncionarioSchema.safeParse(dados)
             if(!validar_dados.success){
-                return res.status(400).json({
-                    error: validar_dados.error.issues.map(
-                        erro=>erro.message
-                    )
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
                 })
+                return res.redirect(303,req.rotaAnterior)
             }
-            const deletarMedida = await this.funcionarioMedidaService.deletar(dados)
-            return res.json({'msg':'Medida deletada com sucesso!'})
+            await this.funcionarioMedidaService.deletar(dados)
+            req.flash('success', 'Medida deletada com sucesso!')
+            return res.redirect(303,`/medidas/funcionarios/listar/${dados.funcionario_id}`)
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -427,7 +477,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            return res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -441,7 +493,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -455,7 +509,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -469,7 +525,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -487,7 +545,9 @@ class MedidaController{
                 msg:req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -505,7 +565,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 
@@ -523,7 +585,9 @@ class MedidaController{
                 msg: req.query.msg || null
             })
         } catch (error) {
-            res.status(error.statusCode || 500).json({"erro":`${error.message}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
         }
     }
 }

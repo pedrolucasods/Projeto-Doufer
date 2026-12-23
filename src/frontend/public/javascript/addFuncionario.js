@@ -20,22 +20,16 @@ document.addEventListener("DOMContentLoaded",async function(){
 })
 
 async function cadastrarFuncionario(dados){
-    try {
-        const response = await fetch(`/funcionarios`,{
-            method: 'POST',
-            headers:{
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/funcionarios/empresa/${dados.cliente_id}?msg=${data.msg}`
-    } catch (error) {
-        console.log("error")
-        window.location.href = `/funcionarios/empresa/${dados.cliente_id}/cadastro?error=${error}`
+    const response = await fetch(`/funcionarios`,{
+        method: 'POST',
+        headers:{
+            "Content-Type": "application/json",
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 

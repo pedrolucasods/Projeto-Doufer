@@ -30,50 +30,27 @@ form.addEventListener('submit', async function (e) {
     }
 
     console.log(Medidas)
-    const valoresMedidas = [
-        busto,
-        cintura,
-        quadril,
-        comprimento,
-        ombro,
-        costas,
-        comprimento_da_manga,
-        largura_da_manga
-    ]
-    const medidasVazias = valoresMedidas.every(valor => valor.trim() === "")
-
-    if (medidasVazias) {
-        const idMedida = medidaId || document.getElementById('medidaId').value
-        const mensagem = encodeURIComponent('Campos estão vazios!')
-        window.location.href = `/medidas/funcionarios/${funcionarioId}/${idMedida}/sob/feminina?error=${mensagem}`
-    } else {
-        Medidas.medida_id = medidaId
-        Medidas.funcionario_id = funcionarioId
-        const dados = {
-            tipo_medida:"sob_medida",
-            medidas:[Medidas]
-        }
-        atualizarMedida(dados,funcionarioId)
+    Medidas.medida_id = medidaId
+    Medidas.funcionario_id = funcionarioId
+    const dados = {
+        tipo_medida:"sob_medida",
+        medidas:[Medidas]
     }
+    atualizarMedida(dados)
 
 })
 
-async function atualizarMedida(dados,funcionarioId){
-    try {
-        const response = await fetch('/medidas/funcionarios',{
-            method:'PUT',
-            headers:{
-                'Content-Type':'application/json'
-            },
-            body: JSON.stringify(dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/medidas/funcionarios/${funcionarioId}/${dados.medidas[0].medida_id}/sob/feminina?error=${error}`
+async function atualizarMedida(dados){
+    const response = await fetch('/medidas/funcionarios',{
+        method:'PUT',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
@@ -97,14 +74,14 @@ function voltar(){
 
 setTimeout(() =>{
     const msg = document.getElementById('msg')
-    msg.classList.add("fade")
-    msg.classList.remove("show")
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)
 
 setTimeout(() =>{
     const diverro = document.getElementById('errordiv')
-    diverro.classList.add("fade")
-    diverro.classList.remove("show")
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)

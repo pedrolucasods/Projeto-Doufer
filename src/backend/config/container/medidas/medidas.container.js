@@ -1,4 +1,4 @@
-const sequelize = require("sequelize")
+const sequelize = require("../../../database")
 const itemPedidoMedidaModel = require("../../../models/item_pedido_medida")
 const itemPedidoMedidaFuncionarioModel = require("../../../models/item_pedido_medida_funcionarios")
 const medidaPadraoModel = require("../../../models/medidas_padrao")
@@ -20,7 +20,7 @@ const {funcionarioService} = require("../funcionarios.container")
 const {itemPedidoService} = require("../itensPedidos.container")
 const {pedidoService} = require("../pedidos.container")
 
-const medidasClienteService = new MedidasClienteService(medidaPadraoHandler,feminioHandlerSobMedida,masculinoHandlerSobMedida)
+const medidasClienteService = new MedidasClienteService(medidaPadraoHandler,feminioHandlerSobMedida,masculinoHandlerSobMedida,sequelize)
 
 const itemPedidoMedidaFuncionarioService = new ItemPedidoMedidaFuncionarioService(
     medidaPadraoHandler,

@@ -1,11 +1,12 @@
 document.addEventListener("DOMContentLoaded",async function(){
     mascara()
     const form = document.getElementById("form-cadastro")
-    const funcionarioId = form.dataset.funcionarioId
+    const funcionarioId = +form.dataset.funcionarioId
     const clienteId = form.dataset.clienteId
     form.addEventListener("submit",(e)=>{
         e.preventDefault()
         const dados = {
+            cliente_id:clienteId,
             funcionario_id:funcionarioId,
             nome:document.getElementById("nome").value,
             telefone:document.getElementById("telefone").value
@@ -14,22 +15,17 @@ document.addEventListener("DOMContentLoaded",async function(){
     })
 })
 
-async function atualizarFuncionario(dados,cliente_id){
-    try {
-        const response = await fetch(`/funcionarios`,{
-            method: 'PUT',
-            headers:{
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(dados)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        window.location.href = `/funcionarios/empresa/${cliente_id}?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/funcionarios/atualizar/${dados.funcionario_id}?error=${error}`
+async function atualizarFuncionario(dados){
+    const response = await fetch(`/funcionarios`,{
+        method: 'PUT',
+        headers:{
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 

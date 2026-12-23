@@ -40,24 +40,17 @@ function mascaras(){
     ])
 }
 
-async function adicionarMedida(medidas,clienteId){
-    try {
-        const response = await fetch(`/medidas/clientes`,{
-            method: 'POST',
-            headers:{
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(medidas)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-        console.log(data,'\n',data.msg,'\n',response.ok)
-        window.location.href = `/medidas/clientes/listar/${clienteId}?msg=${data.msg}`
-    } catch (error) {
-        console.log(error)
-        window.location.href = `/medidas/clientes/${clienteId}/cadastro/sob/feminina?error=${error}`
+async function adicionarMedida(dados){
+    const response = await fetch('/medidas/clientes',{
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
@@ -68,14 +61,14 @@ function voltar(){
 
 setTimeout(() =>{
     const msg = document.getElementById('msg')
-    msg.classList.add("fade")
-    msg.classList.remove("show")
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)
 
 setTimeout(() =>{
     const diverro = document.getElementById('errordiv')
-    diverro.classList.add("fade")
-    diverro.classList.remove("show")
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)

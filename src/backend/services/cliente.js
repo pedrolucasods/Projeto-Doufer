@@ -75,7 +75,7 @@ class ClienteService{
             return
         }
         if(Dados.cpf){
-            let cpfregister = await this.buscarCliente(Dados.cpf)
+            let cpfregister = await this.clienteModel.findOne({where:{'cpf':Dados.cpf}})
             if(cpfregister && cpfregister.id != Dados.cliente_id){
                 throw new ConflictException('Cpf ja cadastrado!')
             }

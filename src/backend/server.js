@@ -8,7 +8,20 @@ const db = require('./database')
 const app = express()
 const bodyParser = require('body-parser')
 const handlebars = require('express-handlebars')
+const session = require('express-session')
+const flash = require("connect-flash")
 
+// session e flash
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave:false,
+    saveUninitialized:false
+}))
+
+app.use(flash())
+app.use(require('./middlewares/flashMessages'))
+
+app.use(require('./middlewares/trackHistory'))
 
 // puxando a associação
 const association = require('./associations/associations')

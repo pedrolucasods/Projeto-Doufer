@@ -8,10 +8,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         const medida_id = parametros[3]
         e.preventDefault()
         let dados = {
-            item_pedido_medida_id:document.getElementById('vinculo_id').value,
-            medida_id:medida_id,
+            item_pedido_medida_id:+document.getElementById('vinculo_id').value,
+            medida_id:+medida_id,
             tipo_medida:"sob_medida",
-            quantidade:document.getElementById('quantidade').value,
+            quantidade:+document.getElementById('quantidade').value,
             medidas:[{
                 sexo:document.getElementById('sexo').value,
                 busto:document.getElementById('busto').value,
@@ -42,36 +42,16 @@ function mascaras(){
 }
 
 async function atualizar_medidas(dados){
-    try {
-        if(dados.quantidade<0){
-            throw new Error('Quantidade Inválido ou Superior a Disponivel!')
-        }
-        let qtd_sem = 0
-        for(let valor of Object.values(dados.medidas[0])){
-            if(valor == ''){
-                qtd_sem +=1
-            }
-        }
-        if(qtd_sem == 8){
-            throw new Error('Nenhuma Medida Informada!')
-        }
-        
-        const response = await fetch(`/medidas/itens-pedidos`,{
-            method:'PUT',
-            headers:{
-                'Content-Type':'application/json'
-            },
-            body:JSON.stringify(dados)
-        })
-
-        const data = await response.json()
-        if(!response.ok){
-            throw new Error(data.erro)
-        }
-
-        window.location.href = `/pedidos?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/medidas/itens-pedidos/${dados.medida_id}/atualizar/SobMedida?error=${error}`
+    const response = await fetch(`/medidas/itens-pedidos`,{
+        method:'PUT',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body:JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
@@ -81,14 +61,14 @@ function voltar(id){
 
 setTimeout(() =>{
     const msg = document.getElementById('msg')
-    msg.classList.add("fade")
-    msg.classList.remove("show")
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)
 
 setTimeout(() =>{
     const diverro = document.getElementById('errordiv')
-    diverro.classList.add("fade")
-    diverro.classList.remove("show")
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
     window.history.replaceState({}, document.title, window.location.pathname)
 }, 5000)

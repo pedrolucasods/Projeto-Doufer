@@ -28,25 +28,16 @@
 })
 
 async function adicionarMedida(dados, funcionarioId) {
-    try {
-        const response = await fetch('/medidas/funcionarios', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(dados)
-        })
-
-        const data = await response.json()
-
-        if (!response.ok) {
-            throw new Error(data.erro || 'Erro ao cadastrar medida do funcionário.')
-        }
-
-        window.location.href = `/medidas/funcionarios/listar/${funcionarioId}?msg=${encodeURIComponent(data.msg)}`
-    } catch (error) {
-        const mensagem = error?.message || error
-        window.location.href = `/medidas/funcionarios/${funcionarioId}/cadastro/padrao?error=${encodeURIComponent(mensagem)}`
+    const response = await fetch('/medidas/funcionarios', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
 
