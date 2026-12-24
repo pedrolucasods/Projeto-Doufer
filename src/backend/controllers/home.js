@@ -1,4 +1,6 @@
-class Homepage{
+class HomepageController{
+    constructor(){}
+
     home(req,res){
         try {
             return res.render('home',{stylesheet:'stylehome.css',script:'viewhome.js'})
@@ -8,4 +10,4 @@ class Homepage{
     }
 }
 
-module.exports = new Homepage()
+module.exports = HomepageController

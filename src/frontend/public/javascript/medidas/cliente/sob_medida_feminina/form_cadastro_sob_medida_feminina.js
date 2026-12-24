@@ -1,0 +1,74 @@
+document.addEventListener('DOMContentLoaded',()=>{
+    mascaras()
+    const form = document.getElementById('form')
+    form.addEventListener('submit', (e)=>{
+        e.preventDefault()
+        const clienteId = Number(form.dataset.clienteId)
+        const dados = {
+            cliente_id:clienteId,
+            tipo_medida:"sob_medida",
+            medidas:[
+                {
+                    sexo:"feminino",
+                    busto : document.getElementById('inputBusto').value,
+                    cintura : document.getElementById('inputCintura').value,
+                    quadril : document.getElementById('inputQuadril').value,
+                    comprimento : document.getElementById('inputComprimento').value,
+                    ombro : document.getElementById('inputOmbro').value,
+                    costas : document.getElementById('inputCostas').value,
+                    comprimento_da_manga : document.getElementById('inputCManga').value,
+                    largura_da_manga : document.getElementById('inputLManga').value
+                }
+            ]
+            
+        }
+        
+        adicionarMedida(dados,clienteId)
+    })
+})
+
+function mascaras(){
+    MascarasMedidas.aplicar([
+        'inputBusto',
+        'inputCintura',
+        'inputQuadril',
+        'inputComprimento',
+        'inputOmbro',
+        'inputCostas',
+        'inputCManga',
+        'inputLManga'
+    ])
+}
+
+async function adicionarMedida(dados){
+    const response = await fetch('/medidas/clientes',{
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
+}
+
+function voltar(){
+    const cliente_id = document.getElementById('form').dataset.clienteId
+    window.location.href = `/medidas/clientes/listar/${cliente_id}`
+}
+
+setTimeout(() =>{
+    const msg = document.getElementById('msg')
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)
+
+setTimeout(() =>{
+    const diverro = document.getElementById('errordiv')
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)

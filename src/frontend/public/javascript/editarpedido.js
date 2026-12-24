@@ -266,9 +266,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bntok = document.getElementById('btnOK')
     function mostrarAviso() {
         modalAviso.style.display = 'flex'
-        bntok.addEventListener('click', function () {
+        bntok.onclick = () => {
             modalAviso.style.display = 'none'
-        })
+        }
     }
 
     // =====================================
@@ -278,8 +278,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
         if (itens.length === 0) {
-            alert("Adicione pelo menos um item ao pedido!")
             e.preventDefault()
+            document.getElementById('avisoMensagem').textContent = 'Adicione pelo menos um item ao pedido!'
+            document.getElementById('modalAviso').style.display = 'flex'
             return
         }
 
@@ -293,32 +294,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             ItensExcluir: excluirItens
         }
         e.preventDefault()
-        const url = window.location.pathname
-        const partes = url.split('/')
-        const pedidoId = partes[partes.length - 1]
+        const pedidoId = form.dataset.pedidoId
         editarPedido(pedido, pedidoId)
-
     })
 })
 
 async function editarPedido(pedido, pedidoId) {
-    try {
-        const response = await fetch(`/api/pedidos/${pedidoId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': "application/json"
-            },
-            body: JSON.stringify(pedido)
-        })
-        const data = await response.json()
-        if (!response.ok) {
-            throw new Error(data.erro)
-        }
-        window.location.href = `/pedidos?msg=${data.msg}`
-    } catch (error) {
-        window.location.href = `/pedidos/editar/${pedidoId}?error=${error}`
+    const response = await fetch(`/pedidos/${pedidoId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': "application/json",
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(pedido)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
 }
+
+document.getElementById('back').addEventListener('click', function () {
+    window.location.href = document.getElementById('formaddpedido').dataset.returnUrl
+})
 
 setTimeout(() => {
     const msg = document.getElementById('msg')

@@ -8,11 +8,11 @@ const Cliente = db.define('clientes',{
     },
     nome_empresa:{
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
     telefone:{
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true
     },
     cpf:{
         type: DataTypes.STRING,
@@ -20,7 +20,7 @@ const Cliente = db.define('clientes',{
     },
     tipo_cliente:{
         type: DataTypes.ENUM('pessoa','empresa'),
-        allowNull: true
+        allowNull: false
     }
 })
 

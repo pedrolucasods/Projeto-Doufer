@@ -3,14 +3,22 @@ btnback.addEventListener('click', function(){
     window.location.href = '/clientes/'
 })
 
-function pedidosCliente(id){
-    window.location.href = `/pedidos/PedidosCliente/${id}`
+const btnpedidos = document.getElementById("btn-pedidos-cliente")
+const clienteId = btnpedidos.dataset.clienteId
+btnpedidos.addEventListener("click",()=>{
+    window.location.href = `/pedidos/PedidosCliente/${clienteId}`
+})
+
+function voltar(){
+    window.location.href = "/clientes"
 }
 
+function listarFuncionarios(id){
+    window.location.href = `/funcionarios/empresa/${id}`
+}
 
 function listarMedidas(id){
-    let cliente_id = sessionStorage.setItem('clienteId',id)
-    window.location.href = `/api/medidas/clientes/listar/${id}`
+    window.location.href = `/medidas/clientes/listar/${id}`
 }
 
 setTimeout(() =>{

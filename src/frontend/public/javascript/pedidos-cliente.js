@@ -1,9 +1,16 @@
 const newpedidobtn = document.getElementById('newpedido')
+const btnback = document.getElementById("back")
+const cliente_id = btnback.dataset.clienteId
 let idDeletarPedido = null
 let idEditarPedido = null
+
 newpedidobtn.addEventListener('click', function(){
     window.location.href = '/pedidos/cadastrarPedido'
 })
+
+function fecharAviso(){
+    document.getElementById('modalAviso').style.display = 'none'
+}
 
 function deletarPedido(id){
     idDeletarPedido = id
@@ -21,7 +28,8 @@ function confirmarExclusao(){
         })
         .catch(error => {
         console.error('Erro ao deletar cliente:', error);
-        alert('Erro ao deletar cliente');
+        document.getElementById('avisoMensagem').textContent = 'Erro ao deletar cliente';
+        document.getElementById('modalAviso').style.display = 'flex';
         });
 }
 
@@ -32,6 +40,15 @@ function fecharModal(){
 
 async function editarPedido(id){
     idEditarPedido = await id
-    window.location.href = `/pedidos/editar/${idEditarPedido}`
+    window.location.href = `/pedidos/editar/${idEditarPedido}/cliente/${cliente_id}`
     
 }
+
+function detalhesPedido(id){
+    window.location.href = `/pedidos/detalhes/${id}`
+}
+
+btnback.addEventListener("click",()=>{
+    window.location.href = `/clientes/detalhes/${cliente_id}`
+})
+

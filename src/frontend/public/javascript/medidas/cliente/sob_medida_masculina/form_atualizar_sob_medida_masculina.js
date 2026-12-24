@@ -1,0 +1,97 @@
+const form = document.getElementById('form')
+document.addEventListener('DOMContentLoaded',()=>{
+    mascaras()
+})
+form.addEventListener('submit', async function (e) {
+    e.preventDefault()
+    // pegando o id do cliente
+    const clienteId = Number(form.dataset.clienteId)
+    const medidaId = Number(form.dataset.medidaId)
+    console.log(medidaId)
+
+    let Medidas = {
+        sexo: "masculino",
+        ombro : document.getElementById('inputOmbro').value,
+        circunferencia_torax : document.getElementById('inputCircunferenciaTorax').value,
+        circunferencia_abdomen : document.getElementById('inputCircunferenciaAbdomen').value,
+        costa : document.getElementById('inputCosta').value,
+        comprimento_manga : document.getElementById('inputComprimentoManga').value,
+        largura_punho : document.getElementById('inputLarguraPunho').value,
+        largura_manga : document.getElementById('inputLarguraManga').value,
+        comprimento_corpo : document.getElementById('inputComprimentoCorpo').value
+    }
+
+    console.log(Medidas)
+    let contatador_medidas_vazias = 0
+    Object.values(Medidas).forEach( valor =>{
+        if(valor == ""){
+            contatador_medidas_vazias += 1
+        }
+    })
+    if(contatador_medidas_vazias == 7){
+        deletarMedidaSobMedida(medidaId,clienteId)
+    }else if(contatador_medidas_vazias < 7){
+        const dados = {
+            cliente_id:clienteId,
+            medida_id:medidaId,
+            tipo_medida:"sob_medida",
+            medidas:[Medidas]
+        }
+        atualizarMedida(dados)
+    }
+
+})
+
+async function deletarMedidaSobMedida(medidaId, clienteId) {
+    const dados = {
+        tipo_medida:"sob_medida",
+        medida_id:medidaId,
+        cliente_id:clienteId,
+        medidas:[{sexo:"masculino"}]
+    }
+    const response = await fetch(`/medidas/clientes`,{
+        method:"DELETE",
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body:JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
+}
+
+async function atualizarMedida(dados){
+    const response = await fetch('/medidas/clientes',{
+        method:'PUT',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
+}
+
+function mascaras(){
+    MascarasMedidas.aplicar([
+        'inputOmbro',
+        'inputCircunferenciaTorax',
+        'inputCircunferenciaAbdomen',
+        'inputCosta',
+        'inputComprimentoManga',
+        'inputLarguraPunho',
+        'inputLarguraManga',
+        'inputComprimentoCorpo'
+    ])
+}
+
+function voltar(){
+    const clienteId = form.dataset.clienteId
+    window.location.href = `/medidas/clientes/listar/${clienteId}`   
+}
+
+

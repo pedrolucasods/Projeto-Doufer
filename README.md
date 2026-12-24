@@ -1,147 +1,185 @@
-# Doufer - Sistema de Gerenciamento
+# Sistema de Gerenciamento Doufer
 
-🚧 **Projeto em desenvolvimento**
+O Doufer é uma aplicação Node.js para gerenciamento de clientes, funcionários, pedidos, itens de pedido, pagamentos e medidas padrão ou sob medida. A interface utiliza Express e Handlebars e também pode ser executada como aplicação desktop com Electron.
 
-Sistema de gerenciamento desenvolvido para a loja **Doufer**, focado no controle de **clientes e pedidos**, permitindo cadastro, edição, consulta e exclusão de registros, além do gerenciamento de **imagens associadas aos pedidos**.
+## Funcionalidades
 
-O sistema pode ser executado como **aplicação desktop utilizando Electron** ou diretamente no **navegador durante o desenvolvimento**.
+- Cadastro, edição, listagem, consulta e exclusão de clientes
+- Cadastro, edição, listagem e exclusão de funcionários
+- Gerenciamento de pedidos e itens de pedido
+- Registro de pagamentos
+- Medidas padrão e sob medida para clientes, funcionários e itens de pedido
+- Fluxos separados para medidas sob medida masculinas e femininas
+- Validação de requisições com Zod
+- Migrations do banco de dados SQLite gerenciadas pelo Sequelize
+- Mensagens temporárias e rastreamento do histórico de navegação
+- Inicialização da aplicação pelo Electron
 
----
+## Tecnologias utilizadas
 
-# 📌 Status do projeto
+- Node.js
+- Express
+- Electron
+- Sequelize e Sequelize CLI
+- SQLite
+- Handlebars
+- Zod
+- Bootstrap
+- JavaScript
 
-Este projeto ainda está em **desenvolvimento ativo**.
-Novas funcionalidades, melhorias na arquitetura e ajustes na estrutura do banco de dados podem ser adicionados ao longo do tempo.
+## Estrutura do projeto
 
----
-
-# ⚙️ Funcionalidades atuais
-
-* Cadastro de clientes
-* Edição de clientes
-* Exclusão de clientes
-* Cadastro de pedidos
-* Consulta de registros cadastrados
-* Versionamento da estrutura do banco utilizando **Sequelize Migrations**
-
----
-
-# 🛠️ Tecnologias utilizadas
-
-* Node.js
-* Express.js
-* Electron
-* Sequelize ORM
-* SQLite
-* Handlebars
-* JavaScript
-
----
-
-# 📁 Estrutura do projeto
+```text
+Projeto-Doufer/
+├── src/
+│   ├── backend/
+│   │   ├── associations/
+│   │   ├── config/
+│   │   │   └── container/
+│   │   ├── controllers/
+│   │   ├── exceptions/
+│   │   ├── helpers/
+│   │   ├── middlewares/
+│   │   ├── migrations/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   │   └── medidas/
+│   │   ├── validators/
+│   │   ├── database.js
+│   │   ├── loja.sqlite
+│   │   └── server.js
+│   └── frontend/
+│       ├── public/
+│       │   ├── css/
+│       │   └── javascript/
+│       └── views/
+│           ├── layouts/
+│           └── medidas/
+├── Dockerfile
+├── docker-compose.yml
+├── main.js
+├── package.json
+└── package-lock.json
 ```
-Projeto-Doufer
-│
-├─ src
-│  ├─ backend
-|  |  ├─ associations
-│  │  ├─ config
-│  │  ├─ controllers
-│  │  ├─ middlewares
-│  │  ├─ migrations
-│  │  ├─ models
-│  │  ├─ routes
-│  │  ├─ services
-│  │  ├─ database.js
-│  │  └─ server.js
-│  │
-│  ├─ frontend
-│  │  ├─ public
-│  │  │  ├─ css
-│  │  │  └─  javascript
-│  │  ├─ views
-│  │  │  └─  layouts
-│  │
-├─ .env
-├─ main.js
-└─ package.json
-```
----
 
-# 🗄️ Banco de dados
+## Requisitos
 
-O sistema utiliza **SQLite** como banco de dados local.
+- Node.js 20 ou superior
+- npm
+- Docker e Docker Compose para desenvolvimento em containers
 
-A estrutura do banco é gerenciada utilizando **Sequelize Migrations**, permitindo versionamento e alterações seguras na estrutura das tabelas ao longo do desenvolvimento.
+## Configuração do ambiente
 
----
+Crie um arquivo `.env` na raiz do projeto:
 
-# 🔧 Configuração do ambiente
-
-Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
-
+```env
 PORT=3000
-
 DB_DIALECT=sqlite
-
 DB_STORAGE=loja.sqlite
+SESSION_SECRET=substitua_por_um_valor_aleatorio_seguro
+```
 
----
+Pela configuração atual, o banco SQLite fica em `src/backend/loja.sqlite`.
 
-# ▶️ Como executar (Modo Desktop)
+## Instalação
 
-Certifique-se de ter o **Node.js instalado**.
-
-Clone o repositório:
-
+```bash
 git clone https://github.com/pedrolucasods/Projeto-Doufer.git
 cd Projeto-Doufer
-
-Instale as dependências:
-
 npm install
+```
 
-Execute o sistema:
+## Como executar
 
-npx electron main.js
+### Servidor web e modo de desenvolvimento
 
----
+Inicie o servidor com Nodemon:
 
-# ▶️ Como executar (Modo Navegador)
+```bash
+npm run dev
+```
 
-Entre na pasta do backend:
+Depois, acesse:
 
-cd src/backend
-
-Inicie o servidor:
-
-node server.js
-
-Abra o navegador no endereço:
-
+```text
 http://localhost:3000
+```
 
----
+O servidor de desenvolvimento também expõe o inspetor Node.js na porta `9229`.
 
-# 🗃️ Migrations
+### Aplicação desktop com Electron
 
-Executar migrations:
+Inicie a aplicação Electron:
 
+```bash
+npm start
+```
+
+O Electron inicia o servidor Express e abre a aplicação em uma janela desktop.
+
+### Docker
+
+Crie e inicie o container de desenvolvimento:
+
+```bash
+docker compose up --build
+```
+
+A aplicação ficará disponível em `http://localhost:3000`. O inspetor Node.js ficará disponível na porta `9229`.
+
+Para parar o container:
+
+```bash
+docker compose down
+```
+
+## Migrations do banco
+
+Execute todas as migrations pendentes:
+
+```bash
 npx sequelize-cli db:migrate
+```
 
-Verificar status das migrations:
+Verifique o status das migrations:
 
+```bash
 npx sequelize-cli db:migrate:status
+```
 
-Desfazer a última migration:
+Desfaça a migration mais recente:
 
+```bash
 npx sequelize-cli db:migrate:undo
+```
 
----
+A configuração das migrations está em `.sequelizerc`, e os arquivos ficam em `src/backend/migrations`.
 
-# 👨‍💻 Autor
+## Principais áreas da aplicação
+
+- `/clientes`: gerenciamento de clientes
+- `/funcionarios`: gerenciamento de funcionários
+- `/pedidos`: gerenciamento de pedidos
+- `/medidas/clientes`: medidas dos clientes
+- `/medidas/funcionarios`: medidas dos funcionários
+- `/medidas/itens-pedidos`: medidas dos itens de pedido
+
+## Informações para desenvolvimento
+
+- As rotas Express ficam em `src/backend/routes/routes.js`.
+- Os models Sequelize ficam em `src/backend/models`.
+- A lógica de negócio fica organizada em `src/backend/services`.
+- Os schemas de validação Zod ficam em `src/backend/validators/schemas`.
+- Os templates Handlebars ficam em `src/frontend/views`.
+- Os arquivos CSS e JavaScript do frontend ficam em `src/frontend/public`.
+
+## Licença
+
+Este projeto está licenciado pela MIT License. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+## Autor
 
 Pedro Lucas
 
-GitHub:
-https://github.com/pedrolucasods
+- GitHub: https://github.com/pedrolucasods

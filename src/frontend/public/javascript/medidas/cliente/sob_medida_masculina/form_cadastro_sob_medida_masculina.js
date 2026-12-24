@@ -1,0 +1,74 @@
+document.addEventListener('DOMContentLoaded',()=>{
+    mascaras()
+    const form = document.getElementById('form')
+    form.addEventListener('submit', (e)=>{
+        e.preventDefault()
+        const clienteId = Number(form.dataset.clienteId)
+        const dados = {
+            cliente_id:clienteId,
+            tipo_medida:"sob_medida",
+            medidas:[
+                {
+                    sexo:"masculino",
+                    ombro : document.getElementById('inputOmbro').value,
+                    circunferencia_torax : document.getElementById('inputCircunferenciaTorax').value,
+                    circunferencia_abdomen : document.getElementById('inputCircunferenciaAbdomen').value,
+                    costa : document.getElementById('inputCosta').value,
+                    comprimento_manga : document.getElementById('inputComprimentoManga').value,
+                    largura_punho : document.getElementById('inputLarguraPunho').value,
+                    largura_manga : document.getElementById('inputLarguraManga').value,
+                    comprimento_corpo : document.getElementById('inputComprimentoCorpo').value
+                }
+            ]
+            
+        }
+        
+        adicionarMedida(dados,clienteId)
+    })
+})
+
+function mascaras(){
+    MascarasMedidas.aplicar([
+        'inputOmbro',
+        'inputCircunferenciaTorax',
+        'inputCircunferenciaAbdomen',
+        'inputCosta',
+        'inputComprimentoManga',
+        'inputLarguraPunho',
+        'inputLarguraManga',
+        'inputComprimentoCorpo'
+    ])
+}
+
+async function adicionarMedida(dados){
+    const response = await fetch('/medidas/clientes',{
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
+}
+
+function voltar(){
+    const cliente_id = document.getElementById('form').dataset.clienteId
+    window.location.href = `/medidas/clientes/listar/${cliente_id}`
+}
+
+setTimeout(() =>{
+    const msg = document.getElementById('msg')
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)
+
+setTimeout(() =>{
+    const diverro = document.getElementById('errordiv')
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)

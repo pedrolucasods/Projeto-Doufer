@@ -1,0 +1,86 @@
+const form = document.getElementById('form')
+document.addEventListener('DOMContentLoaded',()=>{
+    mascaras()
+})
+form.addEventListener('submit', async function (e) {
+    e.preventDefault()
+    const funcionarioId = Number(form.dataset.funcionarioId)
+    const medidaId = Number(form.dataset.medidaId)
+    console.log(medidaId)
+    // montando o body
+    let busto = document.getElementById('inputBusto').value
+    let cintura = document.getElementById('inputCintura').value
+    let quadril = document.getElementById('inputQuadril').value
+    let comprimento = document.getElementById('inputComprimento').value
+    let ombro = document.getElementById('inputOmbro').value
+    let costas = document.getElementById('inputCostas').value
+    let comprimento_da_manga = document.getElementById('inputCManga').value
+    let largura_da_manga = document.getElementById('inputLManga').value
+
+    let Medidas = {
+        sexo: "feminino",
+        busto: (busto != null) ? busto : null,
+        cintura: (cintura != null) ? cintura : null,
+        quadril: (quadril != null) ? quadril : null,
+        comprimento: (comprimento != null) ? comprimento : null,
+        ombro: (ombro != null) ? ombro : null,
+        costas: (costas != null) ? costas : null,
+        comprimento_da_manga: (comprimento_da_manga != null) ? comprimento_da_manga : null,
+        largura_da_manga: (largura_da_manga != null) ? largura_da_manga : null
+    }
+    
+    const dados = {
+        funcionario_id:funcionarioId,
+        medida_id:medidaId,
+        tipo_medida:"sob_medida",
+        medidas:[Medidas]
+    }
+    atualizarMedida(dados)
+
+})
+
+async function atualizarMedida(dados){
+    const response = await fetch('/medidas/funcionarios',{
+        method:'PUT',
+        headers:{
+            'Content-Type':'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(dados)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
+    }
+}
+
+function mascaras(){
+    MascarasMedidas.aplicar([
+        'inputBusto',
+        'inputCintura',
+        'inputQuadril',
+        'inputComprimento',
+        'inputOmbro',
+        'inputCostas',
+        'inputCManga',
+        'inputLManga'
+    ])
+}
+
+function voltar(){
+    const funcionarioId = form.dataset.funcionarioId
+    window.location.href = `/medidas/funcionarios/listar/${funcionarioId}`   
+}
+
+setTimeout(() =>{
+    const msg = document.getElementById('msg')
+    msg?.classList.add("fade")
+    msg?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)
+
+setTimeout(() =>{
+    const diverro = document.getElementById('errordiv')
+    diverro?.classList.add("fade")
+    diverro?.classList.remove("show")
+    window.history.replaceState({}, document.title, window.location.pathname)
+}, 5000)

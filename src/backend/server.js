@@ -8,13 +8,20 @@ const db = require('./database')
 const app = express()
 const bodyParser = require('body-parser')
 const handlebars = require('express-handlebars')
+const session = require('express-session')
+const flash = require("connect-flash")
 
+// session e flash
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave:false,
+    saveUninitialized:false
+}))
 
-// puxando models
-const cliente = require('./models/cliente')
-const pedido = require('./models/pedidos')
-const itenspedidos = require('./models/itensPedidos')
-const medidas_cliente = require('./models/medidas_cliente')
+app.use(flash())
+app.use(require('./middlewares/flashMessages'))
+
+app.use(require('./middlewares/trackHistory'))
 
 // puxando a associação
 const association = require('./associations/associations')
@@ -28,21 +35,10 @@ app.use(bodyParser.json())
 
 //config
 // Configura Handlebars, public, etc.
+const customHelpers = require('./helpers/helpersHandlebars')
 app.engine('handlebars', handlebars.engine({
     defaultLayout: 'main',
-    helpers: {  // adicionado helpers para eq e outros
-        eq: (a, b) => a == b,
-        ne: (a, b) => a != b,
-        gt: (a, b) => a > b,
-        lt: (a, b) => a < b,
-        gte: (a, b) => a >= b,
-        lte: (a, b) => a <= b,
-        and: (a, b) => a && b,
-        or: (a, b) => a || b,
-        selected: (a, b) => (a == b ? 'selected' : ''),
-        json: (context) => JSON.stringify(context),
-        mostrar:(valor) =>{return valor?valor:"-"}
-    },
+    helpers: customHelpers,
     runtimeOptions: {
         allowProtoPropertiesByDefault: true,
         allowProtoMethodsByDefault: true,
@@ -62,31 +58,12 @@ app.use('/icons', express.static(path.join(__dirname, '../../node_modules/bootst
 
 
 // Rotas
+const routes = require('./routes/routes')
+app.use(routes)
 
-// home
-const homeroute = require('./routes/homeroutes')
-app.use('/', homeroute)
-
-// Rotas dos clientes
-const clienteroute = require('./routes/clienteroutes')
-app.use('/clientes', clienteroute)
-// apis cliente
-const apicliente = require('./routes/clienteapis')
-app.use('/api/clientes', apicliente)
-
-// Rotas dos Pedidos
-const pedidoroute = require('./routes/pedidoroutes')
-app.use('/pedidos', pedidoroute)
-// api pedidos
-const apipedido = require('./routes/pedidoapis')
-app.use('/api/pedidos', apipedido)
-
-
-//Rotas das Medidas
-
-//api medidas
-const apimedida = require('./routes/medidasapis')
-app.use('/api/medidas', apimedida)
+app.use((req,res)=>{
+    res.status(404).render('404',{stylesheet:'404.css',url: req.originalUrl})
+})
 
 // Exporta tanto o app quanto a função para startar o servidor
 function startServer(port = process.env.PORT) {

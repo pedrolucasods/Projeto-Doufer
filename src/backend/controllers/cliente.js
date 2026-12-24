@@ -1,14 +1,14 @@
-const modelCliente = require('../models/cliente')
-const ClienteService = require('../services/cliente')
-const PedidoService = require('../services/pedido')
-const MedidasService = require('../services/medidas_cliente')
-const MedidaClienteService = require('../services/medidas_cliente')
-class Cliente{
-
+class ClienteController{
+    
+    constructor(clienteService,cadastroClienteSchema,atualizarClienteSchema){
+        this.clienteService = clienteService
+        this.cadastroClienteSchema = cadastroClienteSchema
+        this.atualizarClienteSchema = atualizarClienteSchema
+    }
     // listar clientes
-    async clientes(req,res){
+    async listar(req,res){
         try {
-            const clientes = await ClienteService.listarTodos()
+            const clientes = await this.clienteService.listar_todos()
             return res.render('cliente',
                 {
                     stylesheet:'stylecliente.css',
@@ -19,12 +19,77 @@ class Cliente{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao listar os clientes: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/')
         }
     }
 
-    // formulario cadastrar cliente
-    formCadastrar(req,res){
+    // cadastrar cliente
+    async cadastrar(req,res){
+        try {
+            const Dados =  req.body
+            const validar_dados = this.cadastroClienteSchema.safeParse(Dados)
+            if(!validar_dados.success){
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,'/clientes/cadastro')
+            }
+            await this.clienteService.cadastrar(Dados)
+            req.flash('success', 'Cliente cadastrado!')
+            return res.redirect(303,'/clientes')
+        
+        } catch (error) {
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes/cadastro')
+        }
+    }
+
+    // editar cliente
+    async editar(req,res){
+        try {
+            let Dados = req.body
+            Dados.cliente_id = req.params.id
+            const validar_dados = this.atualizarClienteSchema.safeParse(Dados)
+            if(!validar_dados.success){
+                res.status(400)
+                validar_dados.error.issues.forEach(erro => {
+                    req.flash('error',erro.message)
+                });
+                return res.redirect(303,`/clientes/editar/${Dados.cliente_id}/`)
+            }
+            
+            await this.clienteService.editar(Dados)
+            req.flash('success', 'Cliente atualizado!')
+            return res.redirect(303,'/clientes')
+        } catch (error) {
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,`/clientes/editar/${req.params.id}/`)
+        }
+    }
+
+    //deletar cliente
+    async deletar(req,res){
+        try {
+            const idcliente = req.params.id
+            await this.clienteService.deletar(idcliente)
+            req.flash('success', 'Cliente Deletado!')
+            return res.redirect(303,'/clientes')
+        } catch (error) {
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
+        }
+    }
+
+    
+    
+// formulario cadastrar cliente
+    formulario_cadastrar(req,res){
         try {
             return res.render('addcliente',
                 {
@@ -34,46 +99,17 @@ class Cliente{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar o formulario de cadastro: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
-
-    // cadastrar cliente
-    async cadastro(req,res){
-        try {
-            const Dados =  req.body
-            console.log(Dados)
-            if((!Dados.tipo_cliente === '') || (Dados.tipo_cliente != 'empresa' && Dados.tipo_cliente != 'pessoa')){
-                return res.status(400).json({'erro':'Tipo do cliente inválido!'})
-            }
-            if(Dados.cpf){
-                let cpfregister = await ClienteService.buscarCliente(Dados.cpf)
-                if(cpfregister){
-                    return res.status(500).json({'erro':'Cpf ja cadastrado!'})
-                }
-            }
-            if(Dados.tipo_cliente === 'empresa' && Dados.nome_empresa === ''){
-                return res.status(400).json({'erro':'Informe o nome da empresa!'})
-            }
-            if(Dados.tipo_cliente === 'pessoa' && Dados.nome === ''){
-                return res.status(400).json({'erro':'Informe seu nome!'})
-            }
-            await ClienteService.cadastrar(Dados.nome,Dados.telefone,Dados.cpf,Dados.nome_empresa,Dados.tipo_cliente)
-            return res.json({
-                "msg":"Cliente cadastrado!"
-            }) 
-        
-        } catch (error) {
-            return res.status(500).json({"Erro":`${error}`})
-        }
-    }
-    
 
     // formulario editar cliente
-    async formEditar(req,res){
+    async formulario_editar(req,res){
         try {
             let clienteId = req.params.id
-            const cliente = await ClienteService.buscarCliente(clienteId)
+            const cliente = await this.clienteService.buscarCliente(clienteId)
             return res.render('editarcliente',
                 {
                     stylesheet:'editarcliente.css',
@@ -83,89 +119,32 @@ class Cliente{
                     msg: req.query.msg || null
                 })
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar ao editar cliente: ${error}`)
-        }
-    }
-
-
-    // editar cliente
-    async editar(req,res){
-        try {
-            let idcliente = req.params.id
-            const Cliente = await ClienteService.buscarCliente(idcliente)
-            const Dados = req.body
-            console.log(Dados, '\n',idcliente,'\n',Cliente)
-            if((!Dados.tipo_cliente === '') || (Dados.tipo_cliente != 'empresa' && Dados.tipo_cliente != 'pessoa')){
-                return res.status(400).json({'erro':'Tipo do cliente inválido!'})
-            }
-            if(Dados.cpf){
-                let cpfregister = await ClienteService.buscarCliente(Dados.cpf)
-                if(cpfregister && cpfregister.id != idcliente){
-                    return res.status(500).json({'erro':'Cpf ja cadastrado!'})
-                }
-            }
-            if(Dados.tipo_cliente === 'empresa' && Dados.nome_empresa === ''){
-                return res.status(400).json({'erro':'Informe o nome da empresa!'})
-            }
-            if(Dados.tipo_cliente === 'pessoa' && Dados.nome === ''){
-                return res.status(400).json({'erro':'Informe seu nome!'})
-            }
-            await ClienteService.editar(idcliente,Dados.nome,Dados.telefone,Dados.cpf,Dados.nome_empresa, Dados.tipo_cliente)
-            return res.json({
-                "msg":"Cliente editado!"
-            }) 
-        } catch (error) {
-            return res.status(500).json({"Erro":`${error}`})
-        }
-    }
-
-    //deletar cliente
-    async deletar(req,res){
-        try {
-            const idcliente = req.params.id
-            await ClienteService.deletar(idcliente)
-            return res.json({
-                "msg":"Cliente deletado!"
-            }) 
-        } catch (error) {
-            return res.status(500).json({"Erro":`${error}`})
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
     // Detalhes Cliente
     async detalhes(req,res){
         try {
-            const cliente = await ClienteService.detalhes(req.params.id)
-            const Pedidos = await PedidoService.pedidosCliente(req.params.id)
-            const MedidasSobCliente = await MedidaClienteService.buscarMedidaSobMedidaPorCliente(req.params.id)
-            const MedidaPadrao = await MedidaClienteService.buscarMedidaPadraoPorCliente(req.params.id)
-            const qtdPedidos = Pedidos.length
+            const cliente = await this.clienteService.detalhes(req.params.id)
             return res.render('detalhesCliente',{
                 stylesheet:'detalhesCliente.css',
                 script:'detalhesCliente.js',
                 cliente,
-                qtdPedidos,
-                MedidasSobCliente,
-                MedidaPadrao,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
 
         } catch (error) {
-            return res.status(500).send(`Erro ao carregar os dados do cliente: ${error}`)
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,'/clientes')
         }
     }
 
 
-
-    async limparMedidas(req,res){
-        try {
-            await MedidasService.limpar(req.params.id)
-            return res.json({"msg":"Medida limpada com sucesso!"})
-        } catch (error) {
-            return res.status(500).json({"Erro":`${error}`})
-        }
-    }
 }
 
-module.exports = new Cliente()
+module.exports = ClienteController

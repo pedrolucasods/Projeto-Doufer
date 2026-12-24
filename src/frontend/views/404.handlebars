@@ -1,0 +1,17 @@
+<section class="not-found-page" aria-labelledby="not-found-title">
+    <div class="not-found-card">
+        <span class="not-found-code" aria-hidden="true">404</span>
+        <p class="not-found-eyebrow">Página não encontrada</p>
+        <h1 id="not-found-title">Não encontramos esse endereço</h1>
+        <p class="not-found-message">
+            A página solicitada não existe ou foi movida.
+        </p>
+        {{#if url}}
+            <p class="not-found-url">Endereço acessado: <code>{{url}}</code></p>
+        {{/if}}
+        <a class="not-found-home" href="/">
+            <i class="fas fa-house" aria-hidden="true"></i>
+            Voltar para o início
+        </a>
+    </div>
+</section>

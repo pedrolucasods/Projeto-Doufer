@@ -1,33 +1,106 @@
-<div id="container">
-    <div id="container-info-pedido">
-        <h1>Detalhes Pedido Nº{{PedidoId}}</h1>
-        <p><strong>Cliente:</strong>{{nome}}</p>
-        <p><strong>Data da Entrega:</strong>{{pedido_data}}</p>
-        <p><strong>Status do Pedido:</strong>{{pedido_status}}</p>
-    </div>
-    <br>
-    <div id="container-info-itens">
-        {{#each arraydeItens}}
-            <p><strong>Produto: </strong>{{produto}}</p>
-            <p><strong>Cor: </strong>{{this.cor}}</p>
-            <p><strong>Tecido: </strong>{{this.tecido}}</p>
-            <p><strong>Tamanho: </strong>{{this.tamanho}}cm</p>
-            {{#if this.detalhes}}
-                <p><strong>Detalhes: </strong>{{this.detalhes}}</p>
-            {{/if}}
-            <p><strong>Quantidade: </strong>{{this.quantidade}}</p>
-            <p><strong>Preço Unitário: </strong>R${{this.preco_unitario}}</p>
-            <p><strong>Modelo do Produto: </strong>{{this.modelo_produto}}</p>
-            {{#if this.complemento}}
-                <h3>Complemento:</h3>
-                <div id="container-info-itens-complemento">
-                    <p>{{this.complemento}}</p>
-                </div>
-            {{/if}}
-            <br>
-            <hr>
-            <br>
-            <h2>Preço total: <strong>R${{this.preco}}</strong></h2>
-        {{/each}}
-    </div>
-</div>
+<main class="order-details-page">
+
+	<button id="back" type="button" onclick="voltar()" title="Voltar para pedidos" aria-label="Voltar para pedidos">
+		<i class="fas fa-arrow-left"></i>
+	</button>
+
+	<div class="position-fixed top-0 end-0 me-5 m-3 d-flex flex-column gap-2" style="z-index: 1080;">
+		{{#if messages.success}}
+		<div id="msg" class="d-flex gap-3 alert alert-success alert-dismissible fade show mb-0">
+			<i class="bi bi-check-square-fill text-success"></i>
+			<div>
+				{{#each messages.success}}
+					<p class="fw-bold mb-0">{{this}}</p>
+				{{/each}}
+			</div>
+		</div>
+		{{/if}}
+
+		{{#if messages.error}}
+		<div id="errordiv" class="d-flex gap-3 alert alert-danger alert-dismissible fade show mb-0">
+			<i class="bi bi-x-square-fill text-danger"></i>
+			<div>
+			{{#each messages.error}}
+				<p class="fw-bold mb-0">- {{this}}</p>
+			{{/each}}
+			</div>
+		</div>
+		{{/if}}
+	</div>
+
+	<section id="container">
+		<div id="pedido-container">
+			<header class="header-pedido">
+				<div class="order-heading">
+					<span class="order-eyebrow"><i class="fas fa-file-invoice"></i> Detalhes do pedido</span>
+					<h1 class="title">Pedido #{{dados.pedido_id}}</h1>
+					<p class="cliente-name"><span>Cliente</span><strong>{{dados.nome}}</strong></p>
+				</div>
+				<div class="delivery-status">
+					<span class="status-label">Prazo de entrega</span>
+					{{#if dados.dias_faltantes}}
+						<span class="badge delivery-badge delivery-on-time"><i class="fas fa-clock"></i> {{dados.dias_faltantes}} dias restantes</span>
+					{{else}}
+						<span class="badge delivery-badge delivery-late"><i class="fas fa-exclamation-triangle"></i> Entrega atrasada</span>
+					{{/if}}
+				</div>
+			</header>
+
+			<section id="pedido-info" aria-label="Resumo do pedido">
+				<div class="info-card">
+					<span class="info-label">Status</span>
+					{{#if dados.pedido_status}}
+						<span class="badge order-status">{{dados.pedido_status}}</span>
+					{{else}}
+						<span class="badge order-status order-status-empty">Sem status</span>
+					{{/if}}
+				</div>
+				<div class="info-card">
+					<span class="info-label">Entrega prevista</span>
+					<strong>{{data_brasileira dados.pedido_data}}</strong>
+				</div>
+				<div class="info-card total-card">
+					<span class="info-label">Total do pedido</span>
+					<strong>R$ {{dados.total_pedido}}</strong>
+				</div>
+			</section>
+
+			<section id="metricas-container" aria-label="Métricas do pedido">
+				<div class="metrica-card"><span class="metric-icon"><i class="fas fa-boxes"></i></span><strong>{{dados.total_itens}}</strong><span>Total de itens</span></div>
+				<div class="metrica-card"><span class="metric-icon metric-positive"><i class="fas fa-ruler-combined"></i></span><strong>{{dados.total_itens_com_medida}}</strong><span>Itens com medida</span></div>
+				<div class="metrica-card"><span class="metric-icon metric-warning"><i class="fas fa-ruler"></i></span><strong>{{dados.total_itens_sem_medida}}</strong><span>Itens sem medida</span></div>
+				<div class="metrica-card"><span class="metric-icon metric-time"><i class="fas fa-hourglass-half"></i></span><strong>{{dados.dias_faltantes}}</strong><span>Dias restantes</span></div>
+			</section>
+
+			<section id="itens-container" aria-labelledby="items-title">
+				<div class="section-header">
+					<div><span class="section-kicker">Composição do pedido</span><h2 id="items-title">Itens do pedido</h2></div>
+					<span class="items-count">{{dados.total_itens}} item(ns)</span>
+				</div>
+				{{#each dados.itens}}
+					<article class="item-card">
+						<div class="item-top">
+							<div class="item-main-content">
+								<div class="item-title-row"><span class="item-index">Item {{@index}}</span><h3>{{produto}}</h3></div>
+								<div class="item-details">
+									<p><span>Cor</span><strong>{{#if cor}}{{cor}}{{else}}Não informado{{/if}}</strong></p>
+									<p><span>Tecido</span><strong>{{#if tecido}}{{tecido}}{{else}}Não informado{{/if}}</strong></p>
+									<p><span>Preço unitário</span><strong>R$ {{preco_unitario}}</strong></p>
+								</div>
+							</div>
+							<div class="item-actions-column">
+								<span class="badge quantity-badge"><i class="fas fa-layer-group"></i> {{quantidade}} un.</span>
+								<button data-item-id="{{id}}" class="btn item-detail-button" type="button"><i class="fas fa-arrow-right"></i> Detalhes</button>
+							</div>
+						</div>
+					</article>
+				{{/each}}
+			</section>
+
+			<footer id="acoes-container">
+				<button class="btn btn-primary" type="button"><i class="fas fa-ruler-combined"></i> Ver medidas</button>
+				<button class="btn btn-outline-secondary" type="button"><i class="fas fa-pen"></i> Editar pedido</button>
+			</footer>
+		</div>
+	</section>
+</main>

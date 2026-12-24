@@ -14,6 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const divItens = document.getElementById('itens')
     const form = document.getElementById('formaddpedido')
 
+    // Adicionando a data de hoje no pedido data
+    const today = new Date().toISOString().split('T')[0]
+    const dataInput = document.getElementById('data_input')
+    dataInput.setAttribute('min',today)
+
     // Modal de confirmação
     const modalConfirm = document.getElementById('modalConfirm')
     const btnConfirmar = document.getElementById('btnConfirmar')
@@ -198,9 +203,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const bntok = document.getElementById('btnOK')
     function mostrarAviso(){
         modalAviso.style.display = 'flex'
-        bntok.addEventListener('click',function(){
+        bntok.onclick = () => {
             modalAviso.style.display = 'none'
-        })
+        }
     }
 
     // =====================================
@@ -208,8 +213,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
     form.addEventListener('submit', async (e) => {
         if (itens.length === 0) {
-            alert("Adicione pelo menos um item ao pedido!")
             e.preventDefault()
+            document.getElementById('avisoMensagem').textContent = 'Adicione pelo menos um item ao pedido!'
+            document.getElementById('modalAviso').style.display = 'flex'
             return
         }
 
@@ -217,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const tipo_cliente = document.getElementById('tipo_cliente').value
         const pedido = {
             tipo_cliente:tipo_cliente,
-            clienteId: document.getElementById('selectcliente').value,
+            clienteId: +document.getElementById('selectcliente').value,
             data: document.querySelector('input[type="date"]').value,
             itens: itens
         }
@@ -230,25 +236,21 @@ document.addEventListener("DOMContentLoaded", () => {
 })
 
 async function cadastrarPedido(pedido){
-    try {
-        console.log(pedido)
-        const response = await fetch('/api/pedidos',{
-            method : 'POST',
-            headers:{
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(pedido)
-        })
-        const data = await response.json()
-        if(!response.ok){
-            console.log(data.erro)
-            throw new Error(data.erro)
-        }
-        window.location.href = `/pedidos?msg=${data.msg}`
-    } catch (error) {
-        console.log(error)
-        window.location.href = `/pedidos/cadastrarPedido?error=${error}`
+    const response = await fetch('/pedidos',{
+        method : 'POST',
+        headers:{
+        "Content-Type": "application/json",
+        'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(pedido)
+    })
+    if(response.redirected){
+        window.location.assign(response.url)
     }
+}
+
+function voltar(){
+    window.location.href = '/pedidos'
 }
 
 setTimeout(() =>{
