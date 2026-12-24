@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         const funcionarioId = Number(form.dataset.funcionarioId)
         const dados = {
+            funcionario_id:funcionarioId,
             tipo_medida:"sob_medida",
             medidas:[
                 {
-                    funcionario_id:funcionarioId,
                     sexo:"feminino",
                     busto : document.getElementById('inputBusto').value,
                     cintura : document.getElementById('inputCintura').value,
@@ -40,7 +40,7 @@ function mascaras(){
     ])
 }
 
-async function adicionarMedida(medidas,funcionarioId){
+async function adicionarMedida(medidas){
     const response = await fetch('/medidas/funcionarios',{
         method:'POST',
         headers:{

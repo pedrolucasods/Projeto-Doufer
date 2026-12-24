@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         const clienteId = Number(form.dataset.clienteId)
         const dados = {
+            cliente_id:clienteId,
             tipo_medida:"sob_medida",
             medidas:[
                 {
-                    cliente_id:clienteId,
                     sexo:"feminino",
                     busto : document.getElementById('inputBusto').value,
                     cintura : document.getElementById('inputCintura').value,

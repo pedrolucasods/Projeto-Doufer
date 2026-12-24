@@ -1,21 +1,27 @@
 const { z } = require('zod')
 const {
-    camposMedidaPadraoFuncionario,
-    camposMedidaSobMedidFemininaFuncionario,
-    camposMedidaSobMedidaMasculinaFuncionario } = require('./campos/campos_atualizar_medida_funcionario.schema')
+    camposMedidaPadrao,
+    camposMedidaSobMedidFeminina,
+    camposMedidaSobMedidaMasculina } = require('../campos')
+
+
+const base = z.object({
+    funcionario_id:z.int({error:"Cliente Inválido!"}).positive({error:"Cliente Inválido!"}),
+    medida_id:z.int({error:"Medida Inválida!"}).positive({error:"Medida Inválida!"})
+})
 
 const atualizarMedidaFuncionarioSchema = z.discriminatedUnion('tipo_medida',[
-    z.object({
+    base.extend({
         tipo_medida: z.literal("padrao"),
-        medidas: z.array(camposMedidaPadraoFuncionario)
+        medidas: z.array(camposMedidaPadrao)
     }),
 
-    z.object({
+    base.extend({
         tipo_medida: z.literal("sob_medida"),
         medidas:z.array(
             z.discriminatedUnion("sexo",[
-                camposMedidaSobMedidFemininaFuncionario,
-                camposMedidaSobMedidaMasculinaFuncionario
+                camposMedidaSobMedidFeminina,
+                camposMedidaSobMedidaMasculina
             ])
         )
     })

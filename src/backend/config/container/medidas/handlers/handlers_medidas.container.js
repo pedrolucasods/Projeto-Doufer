@@ -1,4 +1,4 @@
-const sequelize = require("sequelize")
+const sequelize = require('../../../../database')
 const medidaPadraoModel = require("../../../../models/medidas_padrao")
 const medidaSobMedidaMasculinaModel = require("../../../../models/medida_sob_medida_masculina")
 const medidaSobMedidaFemininaModel = require("../../../../models/medida_sob_medida_feminina")

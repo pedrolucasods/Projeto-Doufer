@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         let dados = {
             tipo_medida:"padrao",
+            cliente_id:clienteId,
+            medida_id:medidaId,
             medidas:[{
-                medida_id:medidaId,
-                cliente_id:clienteId,
                 sexo:document.getElementById('sexo').value,
                 tamanho:document.getElementById('tamanho').value,
                 ajuste:document.getElementById('ajuste').value

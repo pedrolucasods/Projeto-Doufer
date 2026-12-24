@@ -143,9 +143,7 @@ class ItemPedidoMedidaService{
             return cadastro
         }
 
-        let medida = {}
-        medida = dados.medidas[0]
-        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(dados.item_pedido_id,medida,dados.tipo_medida)
+        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(dados.item_pedido_id,dados.medidas[0],dados.tipo_medida)
         let valorbool = item_com_mesma_medida?'1':null
         if(valorbool){
             const quantidade_Antiga = parseInt(item_com_mesma_medida.quantidade)
@@ -161,9 +159,9 @@ class ItemPedidoMedidaService{
                     quantidade:dadosQuantidade
                 },{transaction:t})
 
-                medida.item_medida_id = item_medida.id
-                medida.transacao = t
-                const cadastro_medida = await handler.cadastrar(medida)
+                dados.item_medida_id = item_medida.id
+                dados.transacao = t
+                const cadastro_medida = await handler.cadastrar(dados)
                 return {medida:item_medida}
             })
             return cadastro
@@ -254,10 +252,10 @@ class ItemPedidoMedidaService{
         if(!busca_medida){
             throw new NotFoundException('Medida Não Encontrada!')
         }
-        let medida = {}
-        medida = dados.medidas[0]
+        // let medida = {}
+        // medida = dados.medidas[0]
 
-        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(vinculo_medida.item_pedido_id,medida,dados.tipo_medida)
+        const item_com_mesma_medida = await this.buscarPorMedidasDoMesmoItem_ComMesmaMedida(vinculo_medida.item_pedido_id,dados.medidas[0],dados.tipo_medida)
         let valorbool = item_com_mesma_medida?'1':null
         if(valorbool){
             let novaquantidade = dadosQuantidade
@@ -275,10 +273,10 @@ class ItemPedidoMedidaService{
                     quantidade:dadosQuantidade
                 },{transaction:t})
 
-                medida.medida_id = dados.medida_id
-                medida.transacao = t
-                medida.item_medida_id = vinculo_medida.id
-                const atualizar_medida = await handler.atualizar(medida)
+                // medida.medida_id = dados.medida_id
+                dados.transacao = t
+                dados.item_medida_id = vinculo_medida.id
+                const atualizar_medida = await handler.atualizar(dados)
                 return {medida:vinculo_medida}
             })
             return atualizacao

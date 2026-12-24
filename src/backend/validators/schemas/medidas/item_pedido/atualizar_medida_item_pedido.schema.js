@@ -1,8 +1,7 @@
 const {z} = require('zod')
-const {
-    camposMedidaPadraoItemPedido,
-    camposMedidaSobMedidFemininaItemPedido,
-    camposMedidaSobMedidaMasculinaItemPedido } = require('./campos/campos_atualizar_medida_item_pedido.schema')
+const { camposMedidaPadrao,
+    camposMedidaSobMedidaMasculina,
+    camposMedidaSobMedidFeminina } = require('../campos')
 
 const base = z.object({
     item_pedido_medida_id:z.int({error:"Vínculo Inválido!"}).positive({error:"Vínculo Inválido!"}),
@@ -13,15 +12,15 @@ const base = z.object({
 const atualizarMedidaItemPedidoSchema = z.discriminatedUnion("tipo_medida",[
     base.extend({
         tipo_medida:z.literal("padrao"),
-        medidas:z.array(camposMedidaPadraoItemPedido)
+        medidas:z.array(camposMedidaPadrao)
     }),
 
     base.extend({
         tipo_medida:z.literal("sob_medida"),
         medidas:z.array(
             z.discriminatedUnion("sexo",[
-                camposMedidaSobMedidFemininaItemPedido,
-                camposMedidaSobMedidaMasculinaItemPedido
+                camposMedidaSobMedidFeminina,
+                camposMedidaSobMedidaMasculina
             ])
         )
     })

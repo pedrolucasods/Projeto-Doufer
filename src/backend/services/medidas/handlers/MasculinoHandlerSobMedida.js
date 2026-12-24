@@ -8,7 +8,7 @@ class MedidaSobMedida {
         this.sequelize = sequelize
     }
     async cadastrar(dados) {
-
+        const medidas = dados.medidas[0]
         if (dados.cliente_id) {
             const cliente = await this.clienteService.buscarCliente(dados.cliente_id)
             const medidaExistente = await this.buscarMedidaPorClienteId(dados.cliente_id)
@@ -17,14 +17,14 @@ class MedidaSobMedida {
             }
             return this.medidaSobMedidaMasculinaModel.create({
                 cliente_id: dados.cliente_id,
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_da_manga,
-                largura_manga:dados.largura_da_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             })
         }else if(dados.funcionario_id){
             const funcioanrio = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
@@ -34,26 +34,26 @@ class MedidaSobMedida {
             }
             return this.medidaSobMedidaMasculinaModel.create({
                 funcionario_id: dados.funcionario_id,
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_da_manga,
-                largura_manga:dados.largura_da_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             })
         }else{
             return this.medidaSobMedidaMasculinaModel.create({
                 item_pedido_medida_id: dados.item_medida_id,
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_manga,
-                largura_manga:dados.largura_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             },{transaction:dados.transacao})
         }
 
@@ -61,20 +61,21 @@ class MedidaSobMedida {
     }
 
     async atualizar(dados){
+        const medidas = dados.medidas[0]
         if(dados.cliente_id){
             const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
             if(!buscaMedida){
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_manga,
-                largura_manga:dados.largura_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             })
         }else if(dados.funcionario_id){
             const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
@@ -82,14 +83,14 @@ class MedidaSobMedida {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_manga,
-                largura_manga:dados.largura_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             })
         }
         else if(dados.item_medida_id){
@@ -98,14 +99,14 @@ class MedidaSobMedida {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                circunferencia_torax: dados.circunferencia_torax,
-                circunferencia_abdomen:dados.circunferencia_abdomen,
-                largura_punho:dados.largura_punho,
-                ombro:dados.ombro,
-                costa:dados.costa,
-                comprimento_manga:dados.comprimento_manga,
-                largura_manga:dados.largura_manga,
-                comprimento_corpo:dados.comprimento_corpo
+                circunferencia_torax: medidas.circunferencia_torax,
+                circunferencia_abdomen:medidas.circunferencia_abdomen,
+                largura_punho:medidas.largura_punho,
+                ombro:medidas.ombro,
+                costa:medidas.costa,
+                comprimento_manga:medidas.comprimento_manga,
+                largura_manga:medidas.largura_manga,
+                comprimento_corpo:medidas.comprimento_corpo
             },{transaction:dados.transacao})
         }
 

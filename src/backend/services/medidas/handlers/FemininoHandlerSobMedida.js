@@ -9,6 +9,7 @@ class MedidaSobMedida {
     }
 
     async cadastrar(dados) {
+        const medidas = dados.medidas[0]
         if (dados.cliente_id) {
             const cliente = await this.clienteService.buscarCliente(dados.cliente_id)
             const medidaExistente = await this.buscarMedidaPorClienteId(dados.cliente_id)
@@ -17,14 +18,14 @@ class MedidaSobMedida {
             }
             return this.medidaSobMedidaFemininaModel.create({
                 cliente_id: dados.cliente_id,
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             })
         }else if(dados.funcionario_id){
             const funcionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
@@ -34,46 +35,47 @@ class MedidaSobMedida {
             }
             return this.medidaSobMedidaFemininaModel.create({
                 funcionario_id: dados.funcionario_id,
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             })
         }else{
             return this.medidaSobMedidaFemininaModel.create({
                 item_pedido_medida_id: dados.item_medida_id,
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             },{transaction:dados.transacao})
         }
 
     }
 
     async atualizar(dados){
+        const medidas = dados.medidas[0]
         if(dados.cliente_id){
             const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
             if(!buscaMedida){
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             })
         }else if(dados.funcionario_id){
             const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
@@ -81,14 +83,14 @@ class MedidaSobMedida {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             })
         }else if(dados.item_medida_id){
             const buscaMedida = await this.buscarPorItemPedidoMedidaIdEMedidaId(dados.medida_id,dados.item_medida_id)
@@ -96,14 +98,14 @@ class MedidaSobMedida {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                busto: dados.busto,
-                cintura:dados.cintura,
-                quadril:dados.quadril,
-                comprimento:dados.comprimento,
-                ombro:dados.ombro,
-                costas:dados.costas,
-                comprimento_da_manga:dados.comprimento_da_manga,
-                largura_da_manga:dados.largura_da_manga
+                busto: medidas.busto,
+                cintura:medidas.cintura,
+                quadril:medidas.quadril,
+                comprimento:medidas.comprimento,
+                ombro:medidas.ombro,
+                costas:medidas.costas,
+                comprimento_da_manga:medidas.comprimento_da_manga,
+                largura_da_manga:medidas.largura_da_manga
             },{transaction:dados.transacao})
         }
             

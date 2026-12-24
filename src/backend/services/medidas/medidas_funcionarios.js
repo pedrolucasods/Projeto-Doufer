@@ -120,12 +120,12 @@ class MedidasFuncionario{
 
     async cadastrar(dados){
         const handler = this.obterHandler(dados)
-        return await handler.cadastrar(dados.medidas[0])
+        return await handler.cadastrar(dados)
     }
 
     async atualizar(dados){
         const handler = this.obterHandler(dados)
-        return await handler.atualizar(dados.medidas[0])
+        return await handler.atualizar(dados)
     }
 
     async deletar(dados){

@@ -18,10 +18,9 @@ form.addEventListener('submit', async function (e) {
         comprimento_corpo : document.getElementById('inputComprimentoCorpo').value
     }
 
-    console.log(Medidas)
-    Medidas.medida_id = medidaId
-    Medidas.funcionario_id = funcionarioId
     const dados = {
+        funcionario_id:funcionarioId,
+        medida_id:medidaId,
         tipo_medida:"sob_medida",
         medidas:[Medidas]
     }
