@@ -5,18 +5,18 @@ document.addEventListener('DOMContentLoaded',()=>{
         e.preventDefault()
         const clienteId = Number(form.dataset.clienteId)
         const dados = {
+            cliente_id:clienteId,
             tipo_medida:"sob_medida",
             medidas:[
                 {
-                    cliente_id:clienteId,
                     sexo:"masculino",
                     ombro : document.getElementById('inputOmbro').value,
                     circunferencia_torax : document.getElementById('inputCircunferenciaTorax').value,
                     circunferencia_abdomen : document.getElementById('inputCircunferenciaAbdomen').value,
                     costa : document.getElementById('inputCosta').value,
-                    comprimento_da_manga : document.getElementById('inputComprimentoManga').value,
+                    comprimento_manga : document.getElementById('inputComprimentoManga').value,
                     largura_punho : document.getElementById('inputLarguraPunho').value,
-                    largura_da_manga : document.getElementById('inputLarguraManga').value,
+                    largura_manga : document.getElementById('inputLarguraManga').value,
                     comprimento_corpo : document.getElementById('inputComprimentoCorpo').value
                 }
             ]

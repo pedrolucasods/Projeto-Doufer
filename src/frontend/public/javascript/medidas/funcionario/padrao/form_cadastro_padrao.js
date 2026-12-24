@@ -14,9 +14,9 @@
         }
 
         const dados = {
+            funcionario_id:funcionarioId,
             tipo_medida: 'padrao',
             medidas: [{
-                funcionario_id: funcionarioId,
                 sexo: document.getElementById('sexo').value,
                 tamanho: document.getElementById('tamanho').value,
                 ajuste: document.getElementById('ajuste').value

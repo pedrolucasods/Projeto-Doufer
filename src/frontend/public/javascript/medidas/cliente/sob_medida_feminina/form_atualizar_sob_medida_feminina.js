@@ -40,9 +40,9 @@ form.addEventListener('submit', async function (e) {
     if(contatador_medidas_vazias == 7){
         deletarMedidaSobMedida(medidaId,clienteId)
     }else if(contatador_medidas_vazias < 7){
-        Medidas.medida_id = medidaId
-        Medidas.cliente_id = clienteId
         const dados = {
+            cliente_id:clienteId,
+            medida_id:medidaId,
             tipo_medida:"sob_medida",
             medidas:[Medidas]
         }

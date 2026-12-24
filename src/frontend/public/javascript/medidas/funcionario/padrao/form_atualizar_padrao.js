@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     form.addEventListener('submit',(e)=>{
         e.preventDefault()
         let dados = {
+            funcionario_id:funcionarioId,
+            medida_id:medidaId,
             tipo_medida:"padrao",
             medidas:[{
-                medida_id:medidaId,
-                funcionario_id:funcionarioId,
                 sexo:document.getElementById('sexo').value,
                 tamanho:document.getElementById('tamanho').value,
                 ajuste:document.getElementById('ajuste').value

@@ -9,6 +9,7 @@ class MedidaPadrao {
     }
 
     async cadastrar(dados) {
+        const medidas = dados.medidas[0]
         if(dados.cliente_id) {
             const buscaCliente = await this.clienteService.buscarCliente(dados.cliente_id)
             const buscaMedida = await this.buscarMedidaPorClienteId(dados.cliente_id)
@@ -17,9 +18,9 @@ class MedidaPadrao {
             }
             return this.medidaPadraoModel.create({
                 cliente_id: dados.cliente_id,
-                sexo:dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo:medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             })
         }else if(dados.funcionario_id) {
             const buscaFuncionario = await this.funcionarioService.buscar_funcionario_pelo_id(dados.funcionario_id)
@@ -29,31 +30,32 @@ class MedidaPadrao {
             }
             return this.medidaPadraoModel.create({
                 funcionario_id: dados.funcionario_id,
-                sexo: dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo: medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             })
         }else if(dados.item_medida_id) {
             return this.medidaPadraoModel.create({
                 item_pedido_medida_id: dados.item_medida_id,
-                sexo: dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo: medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             },{transaction:dados.transacao})
         }
 
     }
 
     async atualizar(dados){
+        const medidas = dados.medidas[0]
         if(dados.cliente_id) {
             const buscaMedida = await this.buscarMedidaPorId(dados.medida_id)
             if(!buscaMedida || buscaMedida.cliente_id != dados.cliente_id){
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                sexo:dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo:medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             })
         
         }else if(dados.funcionario_id){
@@ -62,9 +64,9 @@ class MedidaPadrao {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                sexo:dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo:medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             })
 
         }else if(dados.item_medida_id) {
@@ -73,9 +75,9 @@ class MedidaPadrao {
                 throw new NotFoundException('Medida não encontrada!')
             }
             return buscaMedida.update({
-                sexo:dados.sexo,
-                tamanho: dados.tamanho,
-                ajuste: dados.ajuste
+                sexo:medidas.sexo,
+                tamanho: medidas.tamanho,
+                ajuste: medidas.ajuste
             },{transaction:dados.transacao})
         }
 

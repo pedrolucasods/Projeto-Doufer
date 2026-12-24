@@ -145,7 +145,7 @@ class MedidaController{
             }
             await this.clienteMedidaService.cadastrar_medidas(dados)
             req.flash('success', 'Medidas cadastradas!')
-            return res.redirect(303,`/medidas/clientes/listar/${dados.medidas[0].cliente_id}`)
+            return res.redirect(303,`/medidas/clientes/listar/${dados.cliente_id}`)
 
         } catch (error) {
             res.status(error.statusCode || 500)
@@ -167,7 +167,7 @@ class MedidaController{
             }
             await this.clienteMedidaService.atualizar(dados)
             req.flash('success', 'Medidas atualizadas!')
-            return res.redirect(303,`/medidas/clientes/listar/${dados.medidas[0].cliente_id}`)
+            return res.redirect(303,`/medidas/clientes/listar/${dados.cliente_id}`)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)
@@ -370,9 +370,10 @@ class MedidaController{
                 })
                 return res.redirect(303,req.rotaAnterior)
             }
+            const sexoRedirect = dados.medidas[0].sexo === 'masculino' ? 'masculina' : 'feminina'
             await this.itemPedidoMedidaService.cadastrar(dados)
             req.flash('success', 'Medidas cadastradas!')
-            return res.redirect(303,`/medidas/itens-pedidos/${dados.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${dados.medidas[0].sexo}`}`)
+            return res.redirect(303,`/medidas/itens-pedidos/${dados.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${sexoRedirect}`}`)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)
@@ -392,9 +393,10 @@ class MedidaController{
                 return res.redirect(303,req.rotaAnterior)
             }
             const vinculoMedida = await this.itemPedidoMedidaService.buscar(dados.item_pedido_medida_id)
+            const sexoRedirect = dados.medidas[0].sexo === 'masculino' ? 'masculina' : 'feminina'
             await this.itemPedidoMedidaService.atualizar(dados)
             req.flash('success', 'Medidas atualizadas!')
-            return res.redirect(303,`/medidas/itens-pedidos/${vinculoMedida.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${dados.medidas[0].sexo}`}`)
+            return res.redirect(303,`/medidas/itens-pedidos/${vinculoMedida.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${sexoRedirect}`}`)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)
@@ -415,7 +417,7 @@ class MedidaController{
             }
             await this.funcionarioMedidaService.cadastrar(dados)
             req.flash('success', 'Medidas cadastradas!')
-            return res.redirect(303,`/medidas/funcionarios/listar/${dados.medidas[0].funcionario_id}`)
+            return res.redirect(303,`/medidas/funcionarios/listar/${dados.funcionario_id}`)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)
@@ -436,7 +438,7 @@ class MedidaController{
             }
             await this.funcionarioMedidaService.atualizar(dados)
             req.flash('success', 'Medidas atualizadas!')
-            return res.redirect(303,`/medidas/funcionarios/listar/${dados.medidas[0].funcionario_id}`)
+            return res.redirect(303,`/medidas/funcionarios/listar/${dados.funcionario_id}`)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)

@@ -28,11 +28,10 @@ form.addEventListener('submit', async function (e) {
         comprimento_da_manga: (comprimento_da_manga != null) ? comprimento_da_manga : null,
         largura_da_manga: (largura_da_manga != null) ? largura_da_manga : null
     }
-
-    console.log(Medidas)
-    Medidas.medida_id = medidaId
-    Medidas.funcionario_id = funcionarioId
+    
     const dados = {
+        funcionario_id:funcionarioId,
+        medida_id:medidaId,
         tipo_medida:"sob_medida",
         medidas:[Medidas]
     }

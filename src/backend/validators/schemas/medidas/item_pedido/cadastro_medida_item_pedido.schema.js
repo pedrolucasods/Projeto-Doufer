@@ -1,8 +1,7 @@
 const {z} = require('zod')
-const {
-    camposMedidaPadraoItemPedido,
-    camposMedidaSobMedidFemininaItemPedido,
-    camposMedidaSobMedidaMasculinaItemPedido } = require('./campos/campos_cadastro_medida_item_pedido.schema')
+const { camposMedidaPadrao,
+    camposMedidaSobMedidaMasculina,
+    camposMedidaSobMedidFeminina } = require('../campos')
 
 const base = z.object({
     item_pedido_id:z.int({error:"Item Pedido Inválido!"}).positive({error:"Item Pedido Inválido!"}),
@@ -12,15 +11,15 @@ const base = z.object({
 const cadastroMedidaItemPedidoSchema = z.discriminatedUnion("tipo_medida",[
     base.extend({
         tipo_medida:z.literal("padrao"),
-        medidas:z.array(camposMedidaPadraoItemPedido)
+        medidas:z.array(camposMedidaPadrao)
     }),
 
     base.extend({
         tipo_medida:z.literal("sob_medida"),
         medidas:z.array(
             z.discriminatedUnion("sexo",[
-                camposMedidaSobMedidFemininaItemPedido,
-                camposMedidaSobMedidaMasculinaItemPedido
+                camposMedidaSobMedidFeminina,
+                camposMedidaSobMedidaMasculina
             ])
         )
     })
