@@ -97,6 +97,7 @@ medidas.put('/clientes', controllerHandler(controllers.medida, 'atualizar_medida
 medidas.put('/funcionarios', controllerHandler(controllers.medida, 'atualizar_medida_funcionario'))
 medidas.delete('/clientes', controllerHandler(controllers.medida, 'deletar_medida_cliente'))
 medidas.delete('/funcionarios', controllerHandler(controllers.medida, 'deletar_medida_funcionario'))
+medidas.delete('/itens-pedidos/:vinculoId', controllerHandler(controllers.medida, 'deletar_medida_itemPedido'))
 
 medidas.get('/itens-pedidos/:id/padrao', controllerHandler(controllers.medida, 'listar_medidas_item_pedido_padrao'))
 medidas.get('/itens-pedidos/:id/SobMedida/feminina', controllerHandler(controllers.medida, 'listar_medidas_item_pedido_sob_medida_feminina'))
@@ -105,8 +106,9 @@ medidas.get('/itens-pedidos/:id/cadastro/padrao', controllerHandler(controllers.
 medidas.get('/itens-pedidos/:id/cadastro/SobMedida/feminina', controllerHandler(controllers.medida, 'formulario_cadastro_medidas_sob_medida_item_pedido_feminina'))
 medidas.get('/itens-pedidos/:id/cadastro/SobMedida/masculina', controllerHandler(controllers.medida, 'formulario_cadastro_medidas_sob_medida_item_pedido_masculina'))
 
-medidas.get('/itens-pedidos/:id/atualizar/SobMedida', controllerHandler(controllers.medida, 'formulario_atualizar_medidas_sob_medida_item_pedido'))
 medidas.get('/itens-pedidos/:id/atualizar/padrao', controllerHandler(controllers.medida, 'formulario_atualizar_medidas_padrao_item_pedido'))
+medidas.get('/itens-pedidos/:id/atualizar/SobMedida/feminina', controllerHandler(controllers.medida, 'formulario_atualizar_medidas_sob_medida_feminina_item_pedido'))
+medidas.get('/itens-pedidos/:id/atualizar/SobMedida/masculina', controllerHandler(controllers.medida, 'formulario_atualizar_medidas_sob_medida_masculina_item_pedido'))
 
 router.use('/medidas',medidas)
 

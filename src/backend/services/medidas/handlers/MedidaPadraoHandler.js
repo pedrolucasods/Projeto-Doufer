@@ -126,6 +126,7 @@ class MedidaPadrao {
                     json_group_array(
                         json_object(
                             'id',mp.id,
+                            'vinculo_id',ipm.id,
                             'quantidade',ipm.quantidade,
                             'tamanho',mp.tamanho,
                             'ajuste',mp.ajuste,

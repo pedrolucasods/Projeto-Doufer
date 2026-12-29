@@ -168,7 +168,12 @@ class ItemPedidoMedidaService{
         }
     }
 
-    async dados_formulario_atualizar(medida_id){
+    async dados_formulario_atualizar(parametros){
+        const handler = this.obterHandler(parametros)
+        const medidas = await handler.buscarMedidaPorId(parametros.medida_id)
+        if(!medidas){
+            throw new NotFoundException('Medida Não Encontrada')
+        }
         let dados = await this.sequelize.query(`
             WITH TotalUsado AS(
                 SELECT
@@ -187,45 +192,21 @@ class ItemPedidoMedidaService{
                 ipm.tipo_medida AS tipo_medida,
                 ipm.id AS vinculo_medida_id,
                 ip.quantidade - COALESCE(SUM(t.quantidade_usada),0) + ipm.quantidade AS quantidade_disponivel,
-                ipm.quantidade AS quantidade_medida,
-                CASE 
-                    WHEN ipm.tipo_medida = 'padrao' THEN 
-                        json_object(
-                            'sexo',mp.sexo,
-                            'tamanho',mp.tamanho,
-                            'ajuste',mp.ajuste
-                        )
-                    WHEN ipm.tipo_medida = 'sob_medida' THEN
-                        json_object(
-                            'sexo',msm.sexo,
-                            'busto',msm.busto,
-                            'cintura',msm.cintura,
-                            'quadril',msm.quadril,
-                            'comprimento',msm.comprimento,
-                            'ombro',msm.ombro,
-                            'costas',msm.costas,
-                            'comprimento_da_manga',msm.comprimento_da_manga,
-                            'largura_da_manga',msm.largura_da_manga
-                        ) 
-                END AS medidas
+                ipm.quantidade AS quantidade_medida
                 FROM item_pedido_medidas ipm
-                    LEFT JOIN medidas_padrao mp ON mp.item_pedido_medida_id = ipm.id
-                    LEFT JOIN medidas_sob_medidas msm ON msm.item_pedido_medida_id = ipm.id
                     INNER JOIN itens_pedidos ip ON ipm.item_pedido_id = ip.id
                     INNER JOIN TotalUsado t ON t.item_pedido_id = ip.id
                     INNER JOIN pedidos p ON ip.id_pedido = p.id
                     INNER JOIN clientes c ON p.cliente_id = c.id
                 WHERE 
-                    (ipm.tipo_medida = 'padrao' AND mp.id = :id)
-                    OR
-                    (ipm.tipo_medida = 'sob_medida' AND msm.id = :id)`,
+                    ipm.id = :vinculo_id`,
         {
-            replacements: {id:medida_id},
+            replacements: {vinculo_id:medidas.item_pedido_medida_id},
             type: QueryTypes.SELECT,
             plain: true
         })
 
-        dados.medidas = JSON.parse(dados.medidas)
+        dados.medidas = medidas
         return dados
     }
 
@@ -284,7 +265,7 @@ class ItemPedidoMedidaService{
     }
 
     async deletar(id){
-        const vinculo_medida = await this.itemPedidoMedidaModel.findOne({where:{id:id}})
+        const vinculo_medida = await this.itemPedidoMedidaModel.findByPk(id)
         if(!vinculo_medida){
             throw new NotFoundException('Vinculo Não encontrado!')
         }

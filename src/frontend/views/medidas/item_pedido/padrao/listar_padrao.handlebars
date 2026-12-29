@@ -80,7 +80,7 @@
 						<small><i class="far fa-clock"></i> {{#if atualizacao.data}}Atualizada em {{data_brasileira atualizacao.data}} às {{atualizacao.hora}}{{else}}Medida cadastrada{{/if}}</small>
 						<div class="card-actions">
 							<button type="button" class="card-action edit-action" data-action="editar-medida-padrao" data-medida-id="{{id}}" title="Editar medida" aria-label="Editar medida" onclick="atualizar({{id}})"><i class="fas fa-pencil-alt"></i></button>
-							<button type="button" class="card-action delete-action" data-bs-toggle="modal" data-bs-target="#modalExcluirMedidaPadrao" data-medida-id="{{id}}" title="Excluir medida" aria-label="Excluir medida"><i class="fas fa-trash-alt"></i></button>
+							<button type="button" class="card-action delete-action" data-bs-toggle="modal" data-bs-target="#modalExcluirMedidaPadrao" data-vinculo-id="{{vinculo_id}}" title="Excluir medida" aria-label="Excluir medida"><i class="fas fa-trash-alt"></i></button>
 						</div>
 					</div>
 				</article>

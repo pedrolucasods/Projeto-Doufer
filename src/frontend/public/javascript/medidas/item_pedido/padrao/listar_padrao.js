@@ -3,9 +3,24 @@ document.addEventListener('DOMContentLoaded', () => {
 	const filtroSexo = document.getElementById('filtro-sexo-medida')
 	const modalAjuste = document.getElementById('modalAjustePadrao')
 	const textoAjuste = document.getElementById('textoAjustePadrao')
+	const modalExcluir = document.getElementById('modalExcluirMedidaPadrao')
+	const confirmarExclusao = modalExcluir?.querySelector('.confirm-delete-button')
 
 	campoBusca?.addEventListener('input', aplicarFiltroMedidasPadrao)
 	filtroSexo?.addEventListener('change', aplicarFiltroMedidasPadrao)
+
+	modalExcluir?.addEventListener('show.bs.modal', (event) => {
+		const vinculoId = event.relatedTarget?.dataset.vinculoId
+
+		if (!vinculoId) {
+			confirmarExclusao.disabled = true
+			console.error('Não foi possível obter o vínculo da medida.')
+			return
+		}
+
+		confirmarExclusao.disabled = false
+		confirmarExclusao.onclick = () => deletarMedidaPadrao(vinculoId)
+	})
 
 	modalAjuste?.addEventListener('show.bs.modal', (event) => {
 		const botao = event.relatedTarget
@@ -16,6 +31,19 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	})
 })
+
+async function deletarMedidaPadrao(vinculo_id){
+	const response = await fetch(`/medidas/itens-pedidos/${vinculo_id}`, {
+		method: 'DELETE',
+		headers: {
+			'Content-Type': 'application/json',
+			'X-Requested-With': 'XMLHttpRequest'
+		}
+	})
+	if (response.redirected) {
+		window.location.assign(response.url)
+	}
+}
 
 function cadastrar(item_id){
     window.location.href = `/medidas/itens-pedidos/${item_id}/cadastro/padrao`
