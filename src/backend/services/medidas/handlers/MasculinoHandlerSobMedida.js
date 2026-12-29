@@ -156,6 +156,7 @@ class MedidaSobMedida {
                     json_group_array(
                         json_object(
                             'id',msmm.id,
+                            'vinculo_id',ipm.id,
                             'quantidade',ipm.quantidade,
                             'ombro',msmm.ombro,
                             'circunferencia_torax',msmm.circunferencia_torax,

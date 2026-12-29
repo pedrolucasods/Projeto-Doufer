@@ -323,14 +323,14 @@ class MedidaController{
         }
     }
 
-    async formulario_atualizar_medidas_sob_medida_item_pedido(req,res){
+    async formulario_atualizar_medidas_sob_medida_masculina_item_pedido(req,res){
         try {
-            const medida_id = req.params.id
-            const dados = await this.itemPedidoMedidaService.dados_formulario_atualizar(medida_id)
-            return res.render('upMedidaSobMedidaItemPedido',{
-                stylesheet:'upMedidaSobMedidaItemPedido.css',
-                script:'upMedidaSobMedidaItemPedido.js',
-                ...dados,
+            const dados = {tipo_medida:'sob_medida',medidas:[{sexo:'masculino'}],medida_id:req.params.id}
+            const medidas = await this.itemPedidoMedidaService.dados_formulario_atualizar(dados)
+            return res.render('./medidas/item_pedido/sob_medida_masculina/form_atualizar_sob_medida_masculina',{
+                stylesheet:'./medidas/item_pedido/sob_medida_masculina/form_atualizar_sob_medida_masculina.css',
+                script:'./medidas/item_pedido/sob_medida_masculina/form_atualizar_sob_medida_masculina.js',
+                ...medidas,
                 error:req.query.error || null,
                 msg: req.query.msg || null
             })
@@ -340,11 +340,28 @@ class MedidaController{
             return res.redirect(303,req.rotaAnterior)
         }
     }
-
+    async formulario_atualizar_medidas_sob_medida_feminina_item_pedido(req,res){
+        try {
+            const dados = {tipo_medida:'sob_medida',medidas:[{sexo:'feminino'}],medida_id:req.params.id}
+            const medidas = await this.itemPedidoMedidaService.dados_formulario_atualizar(dados)
+            return res.render('./medidas/item_pedido/sob_medida_feminina/form_atualizar_sob_medida_feminina',{
+                stylesheet:'./medidas/item_pedido/sob_medida_feminina/form_atualizar_sob_medida_feminina.css',
+                script:'./medidas/item_pedido/sob_medida_feminina/form_atualizar_sob_medida_feminina.js',
+                ...medidas,
+                error:req.query.error || null,
+                msg: req.query.msg || null
+            })
+        } catch (error) {
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
+        }
+    }
     async formulario_atualizar_medidas_padrao_item_pedido(req,res){
         try {
-            const medida_id = req.params.id
-            const dados = await this.itemPedidoMedidaService.dados_formulario_atualizar(medida_id)
+            const dados = {tipo_medida:'padrao',medida_id:req.params.id}
+            const medidas = await this.itemPedidoMedidaService.dados_formulario_atualizar(dados)
+            return res.send(medidas)
             return res.render('./medidas/item_pedido/padrao/form_atualizar_padrao',{
                 stylesheet:'./medidas/item_pedido/padrao/form_atualizar_padrao.css',
                 script:'./medidas/item_pedido/padrao/form_atualizar_padrao.js',
@@ -397,6 +414,19 @@ class MedidaController{
             await this.itemPedidoMedidaService.atualizar(dados)
             req.flash('success', 'Medidas atualizadas!')
             return res.redirect(303,`/medidas/itens-pedidos/${vinculoMedida.item_pedido_id}/${dados.tipo_medida === 'padrao' ? 'padrao' : `SobMedida/${sexoRedirect}`}`)
+        } catch (error) {
+            res.status(error.statusCode || 500)
+            req.flash("error",error.message)
+            return res.redirect(303,req.rotaAnterior)
+        }
+    }
+
+    async deletar_medida_itemPedido(req,res){
+        try {
+            const vinculoId = req.params.vinculoId
+            await this.itemPedidoMedidaService.deletar(vinculoId)
+            req.flash('success','Medida Deletada')
+            return res.redirect(303,req.rotaAnterior)
         } catch (error) {
             res.status(error.statusCode || 500)
             req.flash("error",error.message)

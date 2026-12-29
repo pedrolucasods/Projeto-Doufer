@@ -154,6 +154,7 @@ class MedidaSobMedida {
                     json_group_array(
                         json_object(
                             'id',msmf.id,
+                            'vinculo_id',ipm.id,
                             'quantidade',ipm.quantidade,
                             'busto',msmf.busto,
                             'cintura',msmf.cintura,
